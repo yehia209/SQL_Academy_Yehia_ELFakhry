@@ -1,0 +1,23 @@
+name: preview-wasm
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: Fetch the sql.js wasm into the preview branch
+        run: |
+          curl -sSL -o sql-wasm.wasm https://cdn.jsdelivr.net/npm/sql.js@1.14.1/dist/sql-wasm.wasm
+          ls -l sql-wasm.wasm
+          git config user.name "preview-bot"
+          git config user.email "preview-bot@users.noreply.github.com"
+          git add sql-wasm.wasm
+          git commit -m "preview: add sql.js wasm engine"
+          git push origin HEAD:gh-pages
