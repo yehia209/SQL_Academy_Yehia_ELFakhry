@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import type { EnhancedLesson, PracticeQuestion } from '../data/enhancedLessons';
+import { runQuery, compareResults } from '../sqllabs/sqlEngine';
 
 interface EnhancedLessonViewProps {
   lesson: EnhancedLesson;
@@ -26,6 +27,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
   const [sectionProgress, setSectionProgress] = useState<Set<TabId>>(new Set(['learn']));
   const [practiceAnswers, setPracticeAnswers] = useState<Record<string, string>>({});
   const [practiceResults, setPracticeResults] = useState<Record<string, boolean | null>>({});
+  const [practiceChecking, setPracticeChecking] = useState<Record<string, boolean>>({});
+  const [practiceFeedback, setPracticeFeedback] = useState<Record<string, string>>({});
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [showHints, setShowHints] = useState<Record<string, boolean>>({});
@@ -168,14 +171,65 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
     );
   };
 
-  // Check practice answer
-  const checkPracticeAnswer = (question: PracticeQuestion) => {
-    const answer = practiceAnswers[question.id] || '';
+  // Check practice answer: run it on the real engine when the question has data
+  const checkPracticeAnswer = async (question: PracticeQuestion) => {
+    const answer = practiceAnswers[question.id] || question.starterCode || '';
+
+    if (question.tables && question.expectedResult) {
+      setPracticeChecking((prev) => ({ ...prev, [question.id]: true }));
+      try {
+        const exec = await runQuery(answer, question.tables);
+        if (!exec.ok || exec.error) {
+          setPracticeFeedback((prev) => ({ ...prev, [question.id]: exec.error || '' }));
+          setPracticeResults((prev) => ({ ...prev, [question.id]: false }));
+          return;
+        }
+        const diff = compareResults(exec.rows, exec.columns, question.expectedResult, question.orderMatters !== false);
+        if (diff.kind === 'correct') {
+          setPracticeFeedback((prev) => ({
+            ...prev,
+            [question.id]: lang === 'ar'
+              ? `صحيح — استعلامك رجّع ${exec.rows.length} صف بالظبط زي المتوقع.`
+              : `Correct — your query returned exactly the ${exec.rows.length} expected row(s).`,
+          }));
+          setPracticeResults((prev) => ({ ...prev, [question.id]: true }));
+        } else {
+          const message =
+            diff.kind === 'rowcount'
+              ? lang === 'ar'
+                ? `استعلامك رجّع ${diff.actualRows} صف، والمتوقع ${diff.expectedRows}.`
+                : `Your query returned ${diff.actualRows} row(s), the expected result has ${diff.expectedRows}.`
+              : diff.kind === 'columns'
+              ? lang === 'ar'
+                ? `استعلامك رجّع ${diff.actualColumns} عمود، والمتوقع ${diff.expectedColumns}.`
+                : `Your query returned ${diff.actualColumns} column(s), the expected result has ${diff.expectedColumns}.`
+              : diff.kind === 'order'
+              ? lang === 'ar'
+                ? 'الصفوف صحيحة لكن الترتيب مختلف — راجع ORDER BY.'
+                : 'The rows are right but the order differs — check ORDER BY.'
+              : lang === 'ar'
+              ? 'النتيجة مختلفة عن المتوقعة — قارن الأعمدة والشروط.'
+              : 'The result differs from the expected one — compare the columns and conditions.';
+          setPracticeFeedback((prev) => ({ ...prev, [question.id]: message }));
+          setPracticeResults((prev) => ({ ...prev, [question.id]: false }));
+        }
+      } catch {
+        setPracticeFeedback((prev) => ({
+          ...prev,
+          [question.id]: lang === 'ar' ? 'المحرّك لم يستطع تشغيل الاستعلام.' : 'The engine could not run the query.',
+        }));
+        setPracticeResults((prev) => ({ ...prev, [question.id]: false }));
+      } finally {
+        setPracticeChecking((prev) => ({ ...prev, [question.id]: false }));
+      }
+      return;
+    }
+
     const upperAnswer = answer.toUpperCase().replace(/\s+/g, ' ').trim();
-    const allKeywordsFound = question.expectedKeywords.every(kw => 
+    const allKeywordsFound = question.expectedKeywords.every((kw) =>
       upperAnswer.includes(kw.toUpperCase())
     );
-    setPracticeResults(prev => ({ ...prev, [question.id]: allKeywordsFound }));
+    setPracticeResults((prev) => ({ ...prev, [question.id]: allKeywordsFound }));
   };
 
   // Calculate quiz score
@@ -591,9 +645,10 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
                   <div className="flex flex-wrap gap-2 mt-3">
                     <button
                       onClick={() => checkPracticeAnswer(q)}
-                      className="px-4 py-2 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-sm cursor-pointer hover:opacity-90"
+                      disabled={practiceChecking[q.id]}
+                      className="px-4 py-2 rounded-lg bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-sm cursor-pointer hover:opacity-90 disabled:opacity-50"
                     >
-                      {t('practice.checkAnswer')}
+                      {practiceChecking[q.id] ? '⏳' : '▶️'} {t('practice.checkAnswer')}
                     </button>
                     <button
                       onClick={() => setShowHints(prev => ({ ...prev, [q.id]: !prev[q.id] }))}
@@ -632,7 +687,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
                     </motion.div>
                   )}
 
-                  {practiceResults[q.id] !== null && (
+                  {practiceResults[q.id] !== null && practiceResults[q.id] !== undefined && (
                     <motion.div
                       initial={{ scale: 0.9, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
@@ -640,7 +695,12 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
                         practiceResults[q.id] ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
                       }`}
                     >
-                      {practiceResults[q.id] ? t('practice.correct') : t('practice.tryAgain')}
+                      <p className="font-bold">
+                        {practiceResults[q.id] ? t('practice.correct') : t('practice.tryAgain')}
+                      </p>
+                      {practiceFeedback[q.id] && (
+                        <p className="text-xs mt-1 opacity-80">{practiceFeedback[q.id]}</p>
+                      )}
                     </motion.div>
                   )}
                 </motion.div>
