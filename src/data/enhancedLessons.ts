@@ -6,6 +6,8 @@
  * ═══════════════════════════════════════════
  */
 
+import type { TableData } from '../sqllabs/challenges';
+
 export interface LessonSection {
   type: 'text' | 'code' | 'table' | 'visual' | 'tip' | 'warning' | 'quiz' | 'practice';
   content: any;
@@ -25,6 +27,11 @@ export interface PracticeQuestion {
   starterCode: string;
   solution: string;
   expectedKeywords: string[];
+  /** When present, the exercise is graded by running it on the real engine. */
+  tables?: TableData[];
+  expectedResult?: TableData;
+  /** Row order counts only when the solution asks for ORDER BY. */
+  orderMatters?: boolean;
 }
 
 export interface QuizQuestion {
@@ -46,6 +53,8 @@ export interface QuizQuestion {
 
 export interface EnhancedLesson {
   id: string;
+  /** Where this lesson's content comes from, e.g. "ch3.pptx — slides 30-34". */
+  sourceSlides?: string;
   title: {
     en: string;
     ar: string;
