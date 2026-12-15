@@ -1,228 +1,273 @@
 /**
  * ═══════════════════════════════════════════
- * Yehia Khalaf SQL Academy — Smart Query Validator
- * Pattern-matching, keyword detection, logical validation
+ * Yehia Khalaf SQL Academy — Query Validator
+ * Runs the learner's query for real, compares the result set with the
+ * expected result, and adds teaching feedback on top.
  * © 2026 Yehia Khalaf. All Rights Reserved.
  * ═══════════════════════════════════════════
  */
 
 import type { Challenge } from './challenges';
-
-export interface ValidationResult {
-  passed: boolean;
-  score: number;          // 0-100
-  errors: FeedbackItem[];
-  warnings: FeedbackItem[];
-  isCorrect: boolean;
-}
+import { runQuery, compareResults, type QueryResult, type SqlValue } from './sqlEngine';
 
 export interface FeedbackItem {
   message: { en: string; ar: string };
   severity: 'error' | 'warning' | 'info';
 }
 
-/**
- * Validate a user's SQL query against a challenge
- */
-export function validateQuery(query: string, challenge: Challenge): ValidationResult {
-  const clean = query.trim();
-  // normalized form used below
-  
-  const errors: FeedbackItem[] = [];
-  const warnings: FeedbackItem[] = [];
+export interface ValidationResult {
+  passed: boolean;
+  score: number;          // 0-100, how close the result is to the expected one
+  errors: FeedbackItem[];
+  warnings: FeedbackItem[];
+  isCorrect: boolean;
+  /** What the learner's query actually returned, or why it failed. */
+  execution?: QueryResult;
+  /** Where the result differs from the expected one. */
+  diff?: { kind: string; detail: { en: string; ar: string } };
+  /** Structural notes that are not about correctness. */
+  notes: FeedbackItem[];
+}
 
-  // ── Empty check ────────────────────────────────────────────
-  if (!clean || clean.startsWith('--') && !clean.includes('\n')) {
-    errors.push({
-      message: { en: 'Your query is empty. Write a SQL statement.', ar: 'استعلامك فارغ. اكتب جملة SQL.' },
-      severity: 'error',
+const say = (en: string, ar: string): { en: string; ar: string } => ({ en, ar });
+
+// ═══════════════════════════════════════════════════════════════
+// STRUCTURAL NOTES (typos, clause order, quotes)
+// These teach; they never decide whether the answer is right.
+// ═══════════════════════════════════════════════════════════════
+
+const TYPOS: [RegExp, string, string][] = [
+  [/\bSELCT\b/, 'SELCT → SELECT', 'SELCT → SELECT'],
+  [/\bSLECT\b/, 'SLECT → SELECT', 'SLECT → SELECT'],
+  [/\bSELET\b/, 'SELET → SELECT', 'SELET → SELECT'],
+  [/\bFORM\b/, 'FORM → FROM', 'FORM → FROM'],
+  [/\bWHRE\b/, 'WHRE → WHERE', 'WHRE → WHERE'],
+  [/\bWHER\b(?!E)/, 'WHER → WHERE', 'WHER → WHERE'],
+  [/\bGROPU\b/, 'GROPU → GROUP', 'GROPU → GROUP'],
+  [/\bORDR\b/, 'ORDR → ORDER', 'ORDR → ORDER'],
+  [/\bINNER\s+JION\b/, 'JION → JOIN', 'JION → JOIN'],
+  [/\bHAVIGN\b/, 'HAVIGN → HAVING', 'HAVIGN → HAVING'],
+];
+
+function structuralNotes(clean: string, upper: string): FeedbackItem[] {
+  const notes: FeedbackItem[] = [];
+
+  for (const [pattern, en, ar] of TYPOS) {
+    if (pattern.test(upper)) {
+      notes.push({ message: say(`Typo detected: ${en}.`, `خطأ إملائي: ${ar}.`), severity: 'error' });
+    }
+  }
+
+  if (upper.includes('HAVING') && !upper.includes('GROUP BY')) {
+    notes.push({
+      message: say('HAVING filters groups, so it needs GROUP BY. Did you forget it?', 'HAVING يفلتر المجموعات، فيحتاج GROUP BY. هل نسيته؟'),
+      severity: 'warning',
     });
-    return { passed: false, score: 0, errors, warnings, isCorrect: false };
   }
 
-  // ── Basic SQL structure ────────────────────────────────────
-  // Strip comments for analysis
-  const noComments = clean.split('\n').filter(l => !l.trim().startsWith('--')).join(' ').trim().toUpperCase().replace(/\s+/g, ' ');
-  
-  if (!noComments) {
-    errors.push({
-      message: { en: 'Your query only contains comments. Write actual SQL.', ar: 'استعلامك يحتوي فقط على تعليقات. اكتب SQL فعلي.' },
-      severity: 'error',
-    });
-    return { passed: false, score: 0, errors, warnings, isCorrect: false };
-  }
-
-  // ── Typo detection ─────────────────────────────────────────
-  const typos: [RegExp, string, string][] = [
-    [/\bSELCT\b/, 'SELCT → SELECT', 'SELCT → SELECT'],
-    [/\bSLECT\b/, 'SLECT → SELECT', 'SLECT → SELECT'],
-    [/\bSELET\b/, 'SELET → SELECT', 'SELET → SELECT'],
-    [/\bFORM\b/, 'FORM → FROM', 'FORM → FROM'],
-    [/\bFROM(?![\s\w])/, 'Check FROM syntax', 'تحقق من صيغة FROM'],
-    [/\bWHRE\b/, 'WHRE → WHERE', 'WHRE → WHERE'],
-    [/\bWHER\b(?!E)/, 'WHER → WHERE', 'WHER → WHERE'],
-    [/\bGROPU\b/, 'GROPU → GROUP', 'GROPU → GROUP'],
-    [/\bORDR\b/, 'ORDR → ORDER', 'ORDR → ORDER'],
-    [/\bINNER\s+JION\b/, 'JION → JOIN', 'JION → JOIN'],
-    [/\bHAVIGN\b/, 'HAVIGN → HAVING', 'HAVIGN → HAVING'],
-  ];
-
-  for (const [pattern, enMsg, arMsg] of typos) {
-    if (pattern.test(noComments)) {
-      errors.push({
-        message: { en: `Typo detected: ${enMsg}. Check your spelling.`, ar: `خطأ إملائي: ${arMsg}. تحقق من الإملاء.` },
-        severity: 'error',
-      });
-    }
-  }
-
-  // ── Required keyword checks ────────────────────────────────
-  let keywordsFound = 0;
-  for (const kw of challenge.requiredKeywords) {
-    if (noComments.includes(kw)) {
-      keywordsFound++;
-    }
-  }
-
-  // ── Validation rules ───────────────────────────────────────
-  for (const rule of challenge.validation) {
-    const ruleValue = rule.value.toUpperCase();
-    
-    switch (rule.type) {
-      case 'keyword':
-        if (!noComments.includes(ruleValue)) {
-          (rule.severity === 'error' ? errors : warnings).push({
-            message: rule.message,
-            severity: rule.severity,
-          });
-        }
-        break;
-
-      case 'pattern':
-        if (!noComments.includes(ruleValue)) {
-          (rule.severity === 'error' ? errors : warnings).push({
-            message: rule.message,
-            severity: rule.severity,
-          });
-        }
-        break;
-
-      case 'structure':
-        // Check for structural patterns
-        if (ruleValue === 'HAS_FROM' && !noComments.includes('FROM')) {
-          errors.push({ message: rule.message, severity: 'error' });
-        }
-        if (ruleValue === 'HAS_WHERE' && !noComments.includes('WHERE')) {
-          errors.push({ message: rule.message, severity: 'error' });
-        }
-        break;
-
-      case 'logic':
-        if (ruleValue === 'NO_STAR' && noComments.includes('SELECT *') && challenge.forbiddenKeywords?.includes('*')) {
-          warnings.push({ message: rule.message, severity: 'warning' });
-        }
-        break;
-    }
-  }
-
-  // ── Forbidden keyword checks ───────────────────────────────
-  if (challenge.forbiddenKeywords) {
-    for (const fk of challenge.forbiddenKeywords) {
-      if (noComments.includes(fk.toUpperCase())) {
-        warnings.push({
-          message: {
-            en: `Avoid using "${fk}" in this challenge.`,
-            ar: `تجنب استخدام "${fk}" في هذا التحدي.`,
-          },
-          severity: 'warning',
-        });
-      }
-    }
-  }
-
-  // ── Common mistake detection ───────────────────────────────
-  // Missing quotes around strings
-  if (noComments.includes('WHERE') && noComments.match(/=\s*[A-Z]+\b/) && !noComments.match(/=\s*\d/) && !noComments.includes("'")) {
-    const hasAggregate = /\b(COUNT|SUM|AVG|MIN|MAX)\b/.test(noComments);
-    if (!hasAggregate) {
-      warnings.push({
-        message: { en: 'Text values need single quotes. Example: WHERE Grade = \'A\'', ar: 'القيم النصية تحتاج علامات اقتباس. مثال: WHERE Grade = \'A\'' },
+  if (upper.includes('ORDER BY')) {
+    const orderPos = upper.indexOf('ORDER BY');
+    const wherePos = upper.indexOf('WHERE');
+    const groupPos = upper.indexOf('GROUP BY');
+    if (wherePos > orderPos || groupPos > orderPos) {
+      notes.push({
+        message: say('ORDER BY must come after WHERE and GROUP BY.', 'ORDER BY يجب أن يأتي بعد WHERE و GROUP BY.'),
         severity: 'warning',
       });
     }
   }
 
-  // Using HAVING without GROUP BY
-  if (noComments.includes('HAVING') && !noComments.includes('GROUP BY')) {
-    errors.push({
-      message: { en: 'HAVING requires GROUP BY. Did you forget it?', ar: 'HAVING يتطلب GROUP BY. هل نسيته؟' },
-      severity: 'error',
+  if (
+    upper.includes('WHERE') &&
+    /=\s*[A-Za-z]+\b/.test(upper) &&
+    !/=\s*\d/.test(upper) &&
+    !clean.includes("'") &&
+    !/\b(COUNT|SUM|AVG|MIN|MAX)\b/.test(upper)
+  ) {
+    notes.push({
+      message: say("Text values need single quotes, e.g. WHERE Grade = 'A'.", "القيم النصية تحتاج علامات اقتباس، مثال: WHERE Grade = 'A'."),
+      severity: 'warning',
     });
   }
 
-  // ORDER BY not at the end
-  if (noComments.includes('ORDER BY')) {
-    const orderPos = noComments.indexOf('ORDER BY');
-    const wherePos = noComments.indexOf('WHERE');
-    const groupPos = noComments.indexOf('GROUP BY');
-    if (wherePos > orderPos || groupPos > orderPos) {
-      errors.push({
-        message: { en: 'ORDER BY must come after WHERE and GROUP BY.', ar: 'ORDER BY يجب أن يأتي بعد WHERE و GROUP BY.' },
-        severity: 'error',
-      });
-    }
+  if (upper.includes('SELECT *') && upper.includes('JOIN')) {
+    notes.push({
+      message: say('SELECT * with a JOIN returns duplicated columns. Name the columns you need.', 'SELECT * مع JOIN يرجّع أعمدة مكررة. اكتب أسماء الأعمدة التي تحتاجها.'),
+      severity: 'info',
+    });
   }
 
-  // ── Calculate score ────────────────────────────────────────
-  const keywordScore = challenge.requiredKeywords.length > 0
-    ? (keywordsFound / challenge.requiredKeywords.length) * 100
-    : 0;
+  return notes;
+}
 
-  const hasErrors = errors.length > 0;
-  const isCorrect = !hasErrors && keywordsFound === challenge.requiredKeywords.length && warnings.length === 0;
+// ═══════════════════════════════════════════════════════════════
+// RESULT DIFF → FEEDBACK
+// ═══════════════════════════════════════════════════════════════
+
+const fmtRow = (row: SqlValue[]): string =>
+  `(${row.map((v) => (v === null || v === undefined ? 'NULL' : String(v))).join(', ')})`;
+
+function diffFeedback(diff: ReturnType<typeof compareResults>, challenge: Challenge): { en: string; ar: string } {
+  switch (diff.kind) {
+    case 'columns':
+      return say(
+        `Your query returned ${diff.actualColumns} column${diff.actualColumns === 1 ? '' : 's'} but this challenge needs ${diff.expectedColumns}. Check which columns you SELECT.`,
+        `استعلامك رجّع ${diff.actualColumns} عمود والمطلوب ${diff.expectedColumns}. راجع الأعمدة التي تختارها في SELECT.`
+      );
+    case 'rowcount':
+      return say(
+        `Your query returned ${diff.actualRows} row${diff.actualRows === 1 ? '' : 's'} but the expected result has ${diff.expectedRows}. Check your WHERE / GROUP BY / JOIN conditions.`,
+        `استعلامك رجّع ${diff.actualRows} صف والمطلوب ${diff.expectedRows}. راجع شروط WHERE و GROUP BY و JOIN.`
+      );
+    case 'order':
+      return say(
+        `The rows are right, the order is not. Add or fix ORDER BY (${challenge.expectedQuery.includes('DESC') ? 'DESC for highest first' : 'the column the question asks for'}).`,
+        `الصفوف صحيحة لكن الترتيب مختلف. ظبط ORDER BY (${challenge.expectedQuery.includes('DESC') ? 'استخدم DESC للأكبر أولًا' : 'العمود الذي يطلبه السؤال'}).`
+      );
+    case 'values':
+      return diff.firstDiff
+        ? say(
+            `Row ${diff.firstDiff.index + 1} differs. Expected ${fmtRow(diff.firstDiff.expected)}, your query returned ${fmtRow(diff.firstDiff.actual)}.`,
+            `الصف ${diff.firstDiff.index + 1} مختلف. المتوقع ${fmtRow(diff.firstDiff.expected)} واستعلامك رجّع ${fmtRow(diff.firstDiff.actual)}.`
+          )
+        : say('The result does not match the expected rows.', 'النتيجة لا تطابق الصفوف المتوقعة.');
+    default:
+      return say('The result matches the expected output.', 'النتيجة مطابقة للمخرجات المتوقعة.');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAIN VALIDATOR
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * Grades a learner's query by running it against the challenge data and
+ * comparing the result set with the expected one.
+ */
+export async function validateQuery(query: string, challenge: Challenge): Promise<ValidationResult> {
+  const clean = query.trim();
+  const errors: FeedbackItem[] = [];
+  const warnings: FeedbackItem[] = [];
+  const notes: FeedbackItem[] = [];
+
+  const empty: ValidationResult = { passed: false, score: 0, errors, warnings, isCorrect: false, notes };
+
+  const withoutComments = clean
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('--'))
+    .join(' ')
+    .trim();
+
+  if (!withoutComments) {
+    errors.push({
+      message: say('Your query is empty. Write a SQL statement.', 'استعلامك فارغ. اكتب جملة SQL.'),
+      severity: 'error',
+    });
+    return empty;
+  }
+
+  const upper = withoutComments.toUpperCase().replace(/\s+/g, ' ');
+  notes.push(...structuralNotes(clean, upper));
+
+  let execution: QueryResult;
+  try {
+    execution = await runQuery(clean, challenge.tables);
+  } catch {
+    execution = {
+      ok: false,
+      columns: [],
+      rows: [],
+      error: 'The in-browser SQL engine could not load. Check your connection and press Run again.',
+      ms: 0,
+    };
+  }
+
+  if (!execution.ok || execution.error) {
+    errors.push({
+      message: say(
+        execution.error ?? 'Your query could not run.',
+        execution.error ?? 'استعلامك لم يعمل.'
+      ),
+      severity: 'error',
+    });
+    return { ...empty, execution, notes };
+  }
+
+  const orderMatters = /\bORDER\s+BY\b/i.test(challenge.expectedQuery);
+  const diff = compareResults(execution.rows, execution.columns, challenge.resultTable, orderMatters);
+  const isCorrect = diff.kind === 'correct';
+
+  if (!isCorrect) {
+    const detail = diffFeedback(diff, challenge);
+    errors.push({ message: detail, severity: 'error' });
+  }
+
+  // Keywords are a nudge, never the verdict: they only add a warning.
+  const missing = challenge.requiredKeywords.filter((kw) => !upper.includes(kw.toUpperCase()));
+  if (!isCorrect && missing.length > 0) {
+    warnings.push({
+      message: say(
+        `This challenge usually needs: ${missing.join(', ')}.`,
+        `هذا التحدي عادة يحتاج: ${missing.join(', ')}.`
+      ),
+      severity: 'warning',
+    });
+  }
+
+  const score = isCorrect
+    ? 100
+    : diff.kind === 'order'
+    ? 90
+    : diff.kind === 'values'
+    ? 70
+    : diff.kind === 'rowcount'
+    ? 50
+    : 30;
 
   return {
-    passed: !hasErrors,
-    score: Math.round(keywordScore),
+    passed: execution.ok,
+    score,
     errors,
     warnings,
     isCorrect,
+    execution,
+    diff: { kind: diff.kind, detail: diffFeedback(diff, challenge) },
+    notes,
   };
 }
 
 /**
- * Generate a smart AI-style explanation of what went wrong
+ * Plain-language summary of the attempt, for the feedback panel.
  */
-export function generateFeedback(_query: string, _challenge: Challenge, result: ValidationResult, lang: 'en' | 'ar'): string {
+export function generateFeedback(result: ValidationResult, lang: 'en' | 'ar'): string {
   if (result.isCorrect) {
-    return lang === 'en' 
-      ? '🎉 Perfect! Your query is correct. Well done!'
-      : '🎉 ممتاز! استعلامك صحيح. أحسنت!';
+    return lang === 'en'
+      ? '🎉 Your query returned exactly the expected result. Well done!'
+      : '🎉 استعلامك رجّع نفس النتيجة المتوقعة بالظبط. أحسنت!';
   }
 
   const parts: string[] = [];
+  if (result.execution && result.execution.ok) {
+    parts.push(
+      lang === 'en'
+        ? `Your query ran in ${result.execution.ms} ms and returned ${result.execution.rows.length} row(s).`
+        : `استعلامك اشتغل في ${result.execution.ms} مللي ثانية ورجّع ${result.execution.rows.length} صف.`
+    );
+  }
 
   if (result.errors.length > 0) {
-    const header = lang === 'en' ? "Here's what needs fixing:" : "إليك ما يحتاج إصلاح:";
-    parts.push(header);
-    for (const err of result.errors) {
-      parts.push(`  ❌ ${err.message[lang]}`);
-    }
+    parts.push(lang === 'en' ? 'What to fix:' : 'ما يحتاج إصلاح:');
+    for (const err of result.errors) parts.push(`  ❌ ${err.message[lang]}`);
   }
 
   if (result.warnings.length > 0) {
-    const header = lang === 'en' ? '\nSuggestions:' : '\nاقتراحات:';
-    parts.push(header);
-    for (const w of result.warnings) {
-      parts.push(`  ⚠️ ${w.message[lang]}`);
-    }
+    parts.push(lang === 'en' ? '\nNudges:' : '\nملاحظات:');
+    for (const w of result.warnings) parts.push(`  ⚠️ ${w.message[lang]}`);
   }
 
-  if (result.score > 0 && result.score < 100) {
-    const pct = lang === 'en'
-      ? `\n📊 You have ${result.score}% of the required keywords.`
-      : `\n📊 لديك ${result.score}% من الكلمات المطلوبة.`;
-    parts.push(pct);
+  if (result.notes.length > 0) {
+    parts.push(lang === 'en' ? '\nStyle notes:' : '\nملاحظات أسلوب:');
+    for (const n of result.notes) parts.push(`  • ${n.message[lang]}`);
   }
 
   return parts.join('\n');
