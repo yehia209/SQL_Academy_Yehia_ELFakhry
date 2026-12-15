@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { useUserProgress } from './store/useStore';
 import { enhancedLevels, totalEnhancedLessons, totalEnhancedXP, type EnhancedLesson } from './data/enhancedLessons';
+import { dbFundamentalsLevels, totalDbLessons } from './data/databaseFundamentals';
 import { interviewQuestions } from './data/interviewQuestions';
 
 // Components
@@ -128,6 +129,7 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
   streak: number;
 }) {
   const { lang, setLang, t, isRTL } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const navItems = [
     { id: 'home' as Page, label: t('nav.home'), icon: '🏠' },
@@ -154,8 +156,8 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
             className="flex items-center gap-2 cursor-pointer"
           >
             <span className="text-2xl">🎓</span>
-            <div className="hidden sm:block">
-              <span className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+            <div>
+              <span className="text-sm sm:text-lg font-bold whitespace-nowrap bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
                 YK SQL Academy
               </span>
             </div>
@@ -183,6 +185,16 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
 
           {/* Right Side */}
           <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
+            {/* Mobile menu toggle */}
+            <button
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              className="md:hidden w-10 h-10 rounded-xl glass flex items-center justify-center text-white text-lg cursor-pointer"
+            >
+              {menuOpen ? '✕' : '☰'}
+            </button>
+
             {/* Language Toggle */}
             <motion.button
               onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
@@ -213,23 +225,37 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
           </div>
         </div>
 
-        {/* Mobile Nav */}
-        <div className={`md:hidden flex items-center gap-1 pb-2 overflow-x-auto scrollbar-hide ${isRTL ? 'flex-row-reverse' : ''}`}>
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                currentPage === item.id
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                  : 'text-gray-500 hover:text-white'
-              }`}
-            >
-              {item.icon} {item.label}
-            </button>
-          ))}
-        </div>
       </div>
+
+      {/* Mobile menu: a tappable grid instead of a strip you have to swipe */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.18 }}
+            className="md:hidden overflow-hidden border-t border-white/10 bg-gray-950/95 backdrop-blur"
+          >
+            <div className={`px-4 py-3 grid grid-cols-2 gap-2 ${isRTL ? 'rtl' : ''}`}>
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => { onNavigate(item.id); setMenuOpen(false); }}
+                  className={`flex items-center gap-2 px-3 py-3 rounded-xl text-sm font-semibold cursor-pointer ${
+                    currentPage === item.id
+                      ? 'bg-cyan-500/15 text-white border border-cyan-500/30'
+                      : 'bg-white/5 text-gray-300 border border-white/10'
+                  }`}
+                >
+                  <span className="text-lg">{item.icon}</span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.nav>
   );
 }
@@ -250,7 +276,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
     {
       icon: '📚',
       title: t('features.lessons.title'),
-      description: `${totalEnhancedLessons} ${t('features.lessons.desc')}`,
+      description: `${totalEnhancedLessons + totalDbLessons} ${t('features.lessons.desc')}`,
       color: 'from-cyan-500 to-blue-600',
       page: 'lessons' as Page,
     },
@@ -278,7 +304,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
   ];
 
   const stats = [
-    { label: t('stats.totalLessons'), value: totalEnhancedLessons, icon: '📖' },
+    { label: t('stats.totalLessons'), value: totalEnhancedLessons + totalDbLessons, icon: '📖' },
     { label: t('stats.totalXP'), value: `${totalEnhancedXP}+`, icon: '⚡' },
     { label: t('stats.interviewQ'), value: `${interviewQuestions.length}+`, icon: '🎯' },
     { label: t('stats.skillLevels'), value: '3', icon: '🎖️' },
@@ -515,6 +541,23 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
   onSelectLesson: (lesson: EnhancedLesson) => void;
 }) {
   const { lang, t, isRTL } = useLanguage();
+  const [track, setTrack] = useState<'sql' | 'db'>('sql');
+  const levels = track === 'sql' ? enhancedLevels : dbFundamentalsLevels;
+
+  const trackOptions = [
+    {
+      id: 'sql' as const,
+      icon: '🧪',
+      label: lang === 'ar' ? 'مسار SQL' : 'SQL track',
+      count: totalEnhancedLessons,
+    },
+    {
+      id: 'db' as const,
+      icon: '🗄️',
+      label: lang === 'ar' ? 'أساسيات قواعد البيانات' : 'Database Fundamentals',
+      count: totalDbLessons,
+    },
+  ];
 
   return (
     <div className={`min-h-screen pt-28 pb-16 px-4 ${isRTL ? 'rtl' : 'ltr'}`}>
@@ -530,13 +573,32 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
           <p className="text-gray-400 text-lg">{t('lessons.subtitle')}</p>
           <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full glass">
             <span className="text-green-400 text-sm font-bold">
-              {completedLessons.length} / {enhancedLevels.reduce((a, l) => a + l.lessons.length, 0)} {t('lessons.completed')}
+              {completedLessons.length} / {levels.reduce((a, l) => a + l.lessons.length, 0)} {t('lessons.completed')}
             </span>
           </div>
         </motion.div>
 
+        {/* Track switcher: SQL Academy vs Database Fundamentals */}
+        <div className={`flex flex-wrap items-center justify-center gap-2 mb-10 ${isRTL ? 'flex-row-reverse' : ''}`}>
+          {trackOptions.map((option) => (
+            <button
+              key={option.id}
+              onClick={() => setTrack(option.id)}
+              className={`px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer transition-all border ${
+                track === option.id
+                  ? 'bg-cyan-500/15 text-white border-cyan-500/40'
+                  : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
+              }`}
+            >
+              <span className="mr-1">{option.icon}</span>
+              {option.label}
+              <span className="text-gray-500 font-normal"> ({option.count})</span>
+            </button>
+          ))}
+        </div>
+
         <div className="space-y-12">
-          {enhancedLevels.map((levelGroup, groupIdx) => {
+          {levels.map((levelGroup, groupIdx) => {
             const completedInGroup = levelGroup.lessons.filter(l =>
               completedLessons.includes(l.id)
             ).length;

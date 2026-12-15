@@ -19,6 +19,8 @@ import { validateQuery, generateFeedback, type ValidationResult } from './valida
 interface SavedAttempt {
   correct: boolean;
   query: string;
+  tries?: number;
+  revealed?: boolean;
 }
 
 function loadAttempts(): Record<string, SavedAttempt> {
@@ -168,6 +170,8 @@ export default function SQLLabs() {
   const [activeTab, setActiveTab] = useState<'tables' | 'expected' | 'explanation'>('tables');
   const [showList, setShowList] = useState(true);
   const [celebrateId, setCelebrateId] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const [hintLevel, setHintLevel] = useState(0);
 
   // Computed
   const solvedCount = useMemo(() => Object.values(attempts).filter(a => a.correct).length, [attempts]);
@@ -191,50 +195,64 @@ export default function SQLLabs() {
     setUserQuery(c.starterCode || '');
     setValidationResult(null);
     setShowSolution(false);
+    setHintLevel(0);
+    setRunning(false);
     setShowList(false);
     setActiveTab('tables');
   }, []);
 
-  // Submit answer
-  const handleSubmit = useCallback(() => {
-    if (!currentChallenge || !userQuery.trim()) return;
-    if (attempts[currentChallenge.id]) return;           // already attempted
+  // Run the query without recording an attempt
+  const handleCheck = useCallback(async () => {
+    if (!currentChallenge || !userQuery.trim() || running) return;
+    setRunning(true);
+    try {
+      const result = await validateQuery(userQuery, currentChallenge);
+      setValidationResult(result);
+    } finally {
+      setRunning(false);
+    }
+  }, [currentChallenge, userQuery, running]);
 
-    const result = validateQuery(userQuery, currentChallenge);
+  // Submit: records the attempt. The learner can always try again.
+  const handleSubmit = useCallback(async () => {
+    if (!currentChallenge || !userQuery.trim() || running) return;
+    setRunning(true);
+    let result: ValidationResult;
+    try {
+      result = await validateQuery(userQuery, currentChallenge);
+    } finally {
+      setRunning(false);
+    }
     setValidationResult(result);
 
-    const attempt: SavedAttempt = { correct: result.isCorrect, query: userQuery.trim() };
+    const prev = attempts[currentChallenge.id];
+    const attempt: SavedAttempt = {
+      correct: prev?.correct || result.isCorrect,
+      query: userQuery.trim(),
+      tries: (prev?.tries ?? 0) + 1,
+      revealed: prev?.revealed,
+    };
     const next = { ...attempts, [currentChallenge.id]: attempt };
     setAttempts(next);
     saveAttempts(next);
 
-    if (result.isCorrect) {
+    if (result.isCorrect && !prev?.correct) {
       setCelebrateId(currentChallenge.id);
       setTimeout(() => setCelebrateId(null), 2500);
-    } else {
-      setShowSolution(true);
     }
-  }, [currentChallenge, userQuery, attempts]);
-
-  // Check (dry run without locking)
-  const handleCheck = useCallback(() => {
-    if (!currentChallenge || !userQuery.trim()) return;
-    const result = validateQuery(userQuery, currentChallenge);
-    setValidationResult(result);
-  }, [currentChallenge, userQuery]);
+  }, [currentChallenge, userQuery, attempts, running]);
 
   // Keyboard shortcut
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        if (currentChallenge && !attempts[currentChallenge.id]) handleSubmit();
-        else handleCheck();
+        if (currentChallenge) handleSubmit();
       }
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);
-  }, [handleSubmit, handleCheck, currentChallenge, attempts]);
+  }, [handleSubmit, currentChallenge]);
 
   // Status helper
   const status = (id: string) => {
@@ -449,31 +467,45 @@ export default function SQLLabs() {
                         spellCheck={false}
                         dir="ltr"
                         placeholder={lang === 'ar' ? 'اكتب استعلام SQL هنا...' : 'Write your SQL query here...'}
-                        readOnly={!!attempts[currentChallenge.id]}
                       />
                     </div>
                     {/* Action bar */}
                     <div className="flex items-center gap-2 px-4 py-3 border-t border-white/10 flex-wrap">
-                      {!attempts[currentChallenge.id] ? (
-                        <>
-                          <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                            onClick={handleCheck}
-                            className="px-4 py-2 rounded-xl glass text-cyan-400 font-bold text-sm cursor-pointer">
-                            🔍 {lang === 'ar' ? 'فحص' : 'Check'}
-                          </motion.button>
-                          <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                            onClick={handleSubmit}
-                            className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm cursor-pointer">
-                            📤 {lang === 'ar' ? 'إرسال' : 'Submit'}
-                          </motion.button>
-                        </>
-                      ) : (
-                        <span className="text-gray-500 text-xs">
-                          {lang === 'ar' ? 'تم الإرسال. لا يمكنك إعادة الإرسال.' : 'Submitted. No re-submission allowed.'}
-                        </span>
-                      )}
+                      <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                        onClick={handleCheck}
+                        disabled={running}
+                        className="px-4 py-2 rounded-xl glass text-cyan-400 font-bold text-sm cursor-pointer disabled:opacity-50">
+                        {running ? '⏳' : '▶️'} {lang === 'ar' ? 'تشغيل' : 'Run'}
+                      </motion.button>
+                      <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                        onClick={handleSubmit}
+                        disabled={running}
+                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm cursor-pointer disabled:opacity-50">
+                        📤 {attempts[currentChallenge.id]?.correct
+                          ? (lang === 'ar' ? 'تحقق مرة أخرى' : 'Check again')
+                          : (lang === 'ar' ? 'إرسال' : 'Submit')}
+                      </motion.button>
+                      <button
+                        onClick={() => setHintLevel(h => Math.min(h + 1, currentChallenge.hints[lang].length))}
+                        disabled={hintLevel >= currentChallenge.hints[lang].length}
+                        className="px-4 py-2 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 font-bold text-sm cursor-pointer disabled:opacity-40">
+                        💡 {lang === 'ar' ? 'تلميح' : 'Hint'}
+                        {hintLevel > 0 ? ` (${hintLevel}/${currentChallenge.hints[lang].length})` : ''}
+                      </button>
                       <span className="text-gray-700 text-[10px] ml-auto">Ctrl + Enter</span>
                     </div>
+                    {hintLevel > 0 && (
+                      <div className="px-4 pb-3 space-y-1 border-t border-white/5 pt-2">
+                        {currentChallenge.hints[lang].slice(0, hintLevel).map((h, i) => (
+                          <p key={i} className="text-yellow-300/90 text-xs">💡 {h}</p>
+                        ))}
+                      </div>
+                    )}
+                    <p className="px-4 pb-3 text-gray-600 text-[10px] leading-relaxed">
+                      {lang === 'ar'
+                        ? 'المحرر بيشغّل استعلامك فعليًا على بيانات التحدي ويقارن النتيجة بالمتوقعة، وبيقدر يوريك سبب الخطأ.'
+                        : 'The editor runs your query on the challenge data and compares the result with the expected one.'}
+                    </p>
                   </motion.div>
 
                   {/* Info Panel */}
@@ -547,14 +579,14 @@ export default function SQLLabs() {
                           : 'border-yellow-500/30 bg-yellow-500/5'
                       }`}
                     >
-                      {/* Score bar */}
+                      {/* Result match bar */}
                       <div className="flex items-center justify-between mb-3">
                         <span className={`font-bold text-sm ${validationResult.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
                           {validationResult.isCorrect
                             ? (lang === 'ar' ? '🎉 إجابة صحيحة!' : '🎉 Correct Answer!')
                             : (lang === 'ar' ? '❌ ليس صحيحًا تمامًا' : '❌ Not quite right')}
                         </span>
-                        <span className="text-gray-500 text-xs">{lang === 'ar' ? 'الكلمات' : 'Keywords'}: {validationResult.score}%</span>
+                        <span className="text-gray-500 text-xs">{lang === 'ar' ? 'تطابق النتيجة' : 'Result match'}: {validationResult.score}%</span>
                       </div>
                       <div className="w-full h-2 bg-gray-800 rounded-full mb-4 overflow-hidden">
                         <motion.div
@@ -566,16 +598,65 @@ export default function SQLLabs() {
 
                       {/* Feedback text */}
                       <pre className="text-sm whitespace-pre-wrap font-sans leading-relaxed text-gray-300">
-                        {generateFeedback(userQuery, currentChallenge, validationResult, lang)}
+                        {generateFeedback(validationResult, lang)}
                       </pre>
 
-                      {/* Solution reveal */}
+                      {/* What the learner's query actually returned */}
+                      {validationResult.execution && validationResult.execution.ok && (
+                        <div className="mt-4">
+                          <p className="text-cyan-400 font-bold text-sm mb-2">
+                            📊 {lang === 'ar' ? 'نتيجة استعلامك' : 'Your query result'}
+                            <span className="text-gray-500 font-normal">
+                              {' — '}{validationResult.execution.rows.length} {lang === 'ar' ? 'صف' : 'row(s)'}
+                              {validationResult.execution.ms ? ` · ${validationResult.execution.ms} ms` : ''}
+                            </span>
+                          </p>
+                          {validationResult.execution.rows.length === 0 ? (
+                            <p className="text-gray-500 text-xs">
+                              {lang === 'ar' ? 'استعلامك رجّع صفر صفوف.' : 'Your query returned zero rows.'}
+                            </p>
+                          ) : (
+                            <MiniTable
+                              compact
+                              table={{
+                                name: 'result',
+                                columns: validationResult.execution.columns,
+                                rows: validationResult.execution.rows.slice(0, 10),
+                              }}
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Solution stays hidden until the learner asks for it */}
+                      <div className="mt-4 flex items-center gap-3 flex-wrap">
+                        {!validationResult.isCorrect && !showSolution && (
+                          <button
+                            onClick={() => setShowSolution(true)}
+                            className="px-4 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm font-bold cursor-pointer">
+                            👁️ {lang === 'ar' ? 'أرني الحل بعد ما أحاول تاني' : 'Show me the solution'}
+                          </button>
+                        )}
+                        {!validationResult.isCorrect && (
+                          <span className="text-gray-600 text-[11px]">
+                            {lang === 'ar'
+                              ? 'حاول تاني الأول. التلميحات موجودة فوق وبتزيد واحدة واحدة.'
+                              : 'Try again first — hints appear one at a time above.'}
+                          </span>
+                        )}
+                      </div>
+
                       {showSolution && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 p-4 rounded-xl bg-purple-500/10 border border-purple-500/20">
                           <p className="text-purple-400 font-bold text-sm mb-2">👁️ {lang === 'ar' ? 'الحل الصحيح' : 'Correct Solution'}</p>
                           <pre className="bg-black/30 rounded-lg p-3 text-sm font-mono text-green-400 overflow-x-auto whitespace-pre-wrap" dir="ltr">
                             {currentChallenge.expectedQuery}
                           </pre>
+                          <p className="text-gray-500 text-xs mt-2">
+                            {lang === 'ar'
+                              ? 'اكتبه بإيدك في المحرر وشغّله عشان تشوف النتيجة بعينك.'
+                              : 'Type it into the editor and run it so you see the result yourself.'}
+                          </p>
                         </motion.div>
                       )}
                     </motion.div>
