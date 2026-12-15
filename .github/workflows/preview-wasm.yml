@@ -12,12 +12,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
-      - name: Fetch the sql.js wasm into the preview branch
+      - name: Make sure the preview branch has the sql.js wasm
         run: |
           curl -sSL -o sql-wasm.wasm https://cdn.jsdelivr.net/npm/sql.js@1.14.1/dist/sql-wasm.wasm
           ls -l sql-wasm.wasm
           git config user.name "preview-bot"
           git config user.email "preview-bot@users.noreply.github.com"
           git add sql-wasm.wasm
+          if git diff --cached --quiet; then
+            echo "The preview branch already has the wasm file. Nothing to do."
+            exit 0
+          fi
           git commit -m "preview: add sql.js wasm engine"
           git push origin HEAD:gh-pages
