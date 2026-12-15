@@ -26,8 +26,10 @@ type AnyDb = {
   close: () => void;
 };
 
+// Relative on purpose: works at the site root (Vercel) and under a sub-path
+// (GitHub Pages preview) without a rebuild.
 const LOCAL_WASM =
-  (typeof process !== 'undefined' && process.env && process.env.SQL_WASM_PATH) || '/sql-wasm.wasm';
+  (typeof process !== 'undefined' && process.env && process.env.SQL_WASM_PATH) || './sql-wasm.wasm';
 const CDN_WASM = 'https://cdn.jsdelivr.net/npm/sql.js@1.14.1/dist/sql-wasm.wasm';
 
 let enginePromise: Promise<any> | undefined;
@@ -35,11 +37,28 @@ let enginePromise: Promise<any> | undefined;
 /**
  * Loads sql.js once per session. Tries the copy shipped with the site first,
  * then a CDN copy, so the lab still works if the local file is missing.
+ *
+ * Fetches the wasm binary ourselves and hands it to the factory. Emscripten's
+ * own fetch path aborts in some browsers (it falls back to a sync XHR that the
+ * page blocks), so we resolve the bytes here: the copy shipped with the site
+ * first, then a CDN copy.
  */
+async function fetchWasm(): Promise<ArrayBuffer | undefined> {
+  for (const url of [LOCAL_WASM, CDN_WASM]) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return await res.arrayBuffer();
+    } catch {
+      /* try the next source */
+    }
+  }
+  return undefined;
+}
+
 export function loadEngine(): Promise<any> {
   if (enginePromise) return enginePromise;
-  const started = initSqlJs({ locateFile: () => LOCAL_WASM }).catch(() =>
-    initSqlJs({ locateFile: () => CDN_WASM })
+  const started = fetchWasm().then((wasmBinary) =>
+    wasmBinary ? initSqlJs({ wasmBinary }) : initSqlJs({ locateFile: () => CDN_WASM }),
   );
   enginePromise = started;
   return started;
