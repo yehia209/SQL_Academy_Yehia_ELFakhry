@@ -15,7 +15,7 @@ const socialLinks = [
         color: 'hover:text-blue-400',
   },
   {
-    name: 'Tableau',
+    name: 'Tableau', icon: 'chart',
     url: 'https://share.google/1xIgSgVUR512y8cIu',
         color: 'hover:text-orange-400',
   },
