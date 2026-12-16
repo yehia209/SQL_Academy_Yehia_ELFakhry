@@ -2,7 +2,7 @@
  * ═══════════════════════════════════════════════════════════════
  * Yehia Khalaf SQL Academy
  * Interactive SQL Server Learning Platform
- * 
+ *
  * Owner: Yehia Khalaf (بشمهندس يحيي خلف)
  * University: Faculty of CS & AI — Beni Suef University
  * © 2026 Yehia Khalaf. All Rights Reserved.
@@ -20,6 +20,7 @@ import { interviewQuestions } from './data/interviewQuestions';
 
 // Components
 import Footer from './components/Footer';
+import Icon, { type IconName } from './components/Icon';
 import EnhancedLessonView from './components/EnhancedLessonView';
 import SQLLabs from './sqllabs/SQLLabs';
 import InterviewPage from './components/InterviewPage';
@@ -28,90 +29,43 @@ import AboutPage from './components/AboutPage';
 
 type Page = 'home' | 'lessons' | 'lesson-view' | 'playground' | 'interview' | 'achievements' | 'about';
 
+const UNIT_ICONS: IconName[] = ['layers', 'table', 'code', 'database', 'terminal', 'chart'];
+
 // ═══════════════════════════════════════════════════════════════
 // LOADING SCREEN
 // ═══════════════════════════════════════════════════════════════
 
 function LoadingScreen({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
-    const timer = setTimeout(onComplete, 2800);
+    const timer = setTimeout(onComplete, 1400);
     return () => clearTimeout(timer);
   }, [onComplete]);
 
   return (
     <motion.div
       className="fixed inset-0 z-[100] flex flex-col items-center justify-center"
-      style={{ backgroundColor: '#0a0a1a' }}
+      style={{ backgroundColor: 'var(--bg)' }}
       exit={{ opacity: 0 }}
     >
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-      </div>
-
       <motion.div
-        className="relative z-10 text-center"
-        initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.8 }}
+        className="flex flex-col items-center"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
       >
-        <motion.div
-          className="text-7xl mb-6"
-          animate={{ rotateY: [0, 360] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-        >
-          🎓
-        </motion.div>
-
-        <motion.h1
-          className="text-4xl sm:text-5xl font-black mb-3 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent"
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
-        >
-          YK SQL Academy
-        </motion.h1>
-
-        <motion.p
-          className="text-gray-400 text-lg mb-2"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5 }}
-        >
-          by <span className="text-cyan-400 font-semibold">Yehia Khalaf</span>
-        </motion.p>
-
-        <motion.p
-          className="text-gray-500 text-sm mb-8"
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.7 }}
-        >
-          Learn SQL Server from Zero to Hero 🚀
-        </motion.p>
-
-        <motion.div
-          className="w-64 h-1.5 bg-white/10 rounded-full overflow-hidden mx-auto"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.9 }}
-        >
-          <motion.div
-            className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"
+        <div className="icon-tile icon-tile-lg mb-5" style={{ color: 'var(--accent)' }}>
+          <Icon name="cap" size={22} />
+        </div>
+        <p className="text-lg font-semibold tracking-tight">YK SQL Academy</p>
+        <p className="text-sm mt-1 faint">by Yehia Khalaf</p>
+        <div className="track w-48 mt-6">
+          <motion.span
             initial={{ width: '0%' }}
             animate={{ width: '100%' }}
-            transition={{ duration: 2, delay: 0.5, ease: 'easeInOut' }}
+            transition={{ duration: 1.1, ease: 'easeInOut' }}
+            style={{ display: 'block', height: '100%', background: 'var(--accent)', borderRadius: 999 }}
           />
-        </motion.div>
-
-        <motion.p
-          className="text-gray-600 text-xs mt-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
-        >
-          © 2026 Yehia Khalaf. All Rights Reserved.
-        </motion.p>
+        </div>
       </motion.div>
     </motion.div>
   );
@@ -131,132 +85,147 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
   const { lang, setLang, t, isRTL } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const navItems = [
-    { id: 'home' as Page, label: t('nav.home'), icon: '🏠' },
-    { id: 'lessons' as Page, label: t('nav.lessons'), icon: '📚' },
-    { id: 'playground' as Page, label: t('nav.playground'), icon: '🧪' },
-    { id: 'interview' as Page, label: t('nav.interview'), icon: '🎯' },
-    { id: 'achievements' as Page, label: t('nav.progress'), icon: '🏆' },
-    { id: 'about' as Page, label: t('nav.about'), icon: '👨‍💻' },
+  const navItems: { id: Page; label: string; icon: IconName }[] = [
+    { id: 'home', label: t('nav.home'), icon: 'home' },
+    { id: 'lessons', label: t('nav.lessons'), icon: 'bookOpen' },
+    { id: 'playground', label: t('nav.playground'), icon: 'flask' },
+    { id: 'interview', label: t('nav.interview'), icon: 'target' },
+    { id: 'achievements', label: t('nav.progress'), icon: 'trophy' },
+    { id: 'about', label: t('nav.about'), icon: 'user' },
   ];
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className="fixed top-0 left-0 right-0 z-50 glass-strong"
-    >
+    <nav className="fixed top-0 left-0 right-0 z-50 glass-strong">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className={`flex items-center justify-between h-16 ${isRTL ? 'flex-row-reverse' : ''}`}>
-          {/* Logo */}
-          <motion.button
-            onClick={() => onNavigate('home')}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-2 cursor-pointer"
-          >
-            <span className="text-2xl">🎓</span>
-            <div>
-              <span className="text-sm sm:text-lg font-bold whitespace-nowrap bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                YK SQL Academy
-              </span>
-            </div>
-          </motion.button>
 
-          {/* Nav Items */}
-          <div className={`hidden md:flex items-center gap-1 ${isRTL ? 'flex-row-reverse' : ''}`}>
-            {navItems.map((item) => (
-              <motion.button
-                key={item.id}
-                onClick={() => onNavigate(item.id)}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-3 py-2 rounded-xl text-sm font-medium transition-all cursor-pointer ${
-                  currentPage === item.id
-                    ? 'bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-white border border-cyan-500/30'
-                    : 'text-gray-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <span className={isRTL ? 'ml-1' : 'mr-1'}>{item.icon}</span>
-                {item.label}
-              </motion.button>
-            ))}
+          {/* Brand */}
+          <button
+            onClick={() => onNavigate('home')}
+            className="flex items-center gap-2.5 cursor-pointer group"
+          >
+            <span
+              className="icon-tile icon-tile-sm"
+              style={{ color: 'var(--accent)', background: 'var(--accent-soft)', borderColor: 'var(--accent-line)' }}
+            >
+              <Icon name="cap" size={16} />
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">
+              YK SQL Academy
+            </span>
+          </button>
+
+          {/* Desktop nav */}
+          <div className={`hidden md:flex items-center gap-0.5 ${isRTL ? 'flex-row-reverse' : ''}`}>
+            {navItems.map((item) => {
+              const active = currentPage === item.id || (currentPage === 'lesson-view' && item.id === 'lessons');
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => onNavigate(item.id)}
+                  className={`flex items-center gap-2 px-3 h-9 rounded-lg text-[13.5px] font-medium cursor-pointer transition-colors ${
+                    active ? 'text-white' : 'muted hover:text-white'
+                  }`}
+                  style={active ? { background: 'var(--surface-2)', color: 'var(--text)' } : undefined}
+                >
+                  <Icon name={item.icon} size={16} />
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right Side */}
+          {/* Right side */}
           <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-            {/* Mobile menu toggle */}
             <button
               onClick={() => setMenuOpen((open) => !open)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className="md:hidden w-10 h-10 rounded-xl glass flex items-center justify-center text-white text-lg cursor-pointer"
+              className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer"
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--border)' }}
             >
-              {menuOpen ? '✕' : '☰'}
+              <Icon name={menuOpen ? 'close' : 'menu'} size={17} />
             </button>
 
-            {/* Language Toggle */}
-            <motion.button
-              onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-3 py-1.5 rounded-xl glass text-sm font-bold cursor-pointer hover:bg-white/10 transition-colors"
-            >
-              {lang === 'en' ? '🌍 AR' : '🌍 EN'}
-            </motion.button>
+            <span className="hidden sm:inline-flex">
+              <button
+                onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+                className="btn btn-sm btn-ghost"
+                aria-label="Switch language"
+              >
+                <Icon name="globe" size={15} />
+                {lang === 'en' ? 'AR' : 'EN'}
+              </button>
+            </span>
 
-            {/* Stats */}
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
-                <span className="text-sm">⚡</span>
-                <span className="text-sm font-bold text-yellow-400">{xp}</span>
-              </div>
-              <div className="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                <span className="text-sm">🎖️</span>
-                <span className="text-sm font-bold text-purple-400">Lv.{level}</span>
-              </div>
+            <div className="flex items-center gap-1.5">
+              <span className="badge badge-warning mono" title="XP">
+                <Icon name="zap" size={13} />
+                {xp}
+              </span>
+              <span className="hidden sm:inline-flex badge badge-violet mono" title="Level">
+                <Icon name="award" size={13} />
+                {level}
+              </span>
               {streak > 0 && (
-                <div className="hidden sm:flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
-                  <span className="text-sm">🔥</span>
-                  <span className="text-sm font-bold text-orange-400">{streak}</span>
-                </div>
+                <span className="badge hidden sm:inline-flex mono" title="Streak" style={{ color: 'var(--warning)' }}>
+                  <Icon name="flame" size={13} />
+                  {streak}
+                </span>
               )}
             </div>
           </div>
         </div>
-
       </div>
 
-      {/* Mobile menu: a tappable grid instead of a strip you have to swipe */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18 }}
-            className="md:hidden overflow-hidden border-t border-white/10 bg-gray-950/95 backdrop-blur"
+            transition={{ duration: 0.16 }}
+            className="md:hidden overflow-hidden"
+            style={{ borderTop: '1px solid var(--border)' }}
           >
             <div className={`px-4 py-3 grid grid-cols-2 gap-2 ${isRTL ? 'rtl' : ''}`}>
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => { onNavigate(item.id); setMenuOpen(false); }}
-                  className={`flex items-center gap-2 px-3 py-3 rounded-xl text-sm font-semibold cursor-pointer ${
-                    currentPage === item.id
-                      ? 'bg-cyan-500/15 text-white border border-cyan-500/30'
-                      : 'bg-white/5 text-gray-300 border border-white/10'
-                  }`}
-                >
-                  <span className="text-lg">{item.icon}</span>
-                  {item.label}
-                </button>
-              ))}
+              {navItems.map((item) => {
+                const active = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => { onNavigate(item.id); setMenuOpen(false); }}
+                    className={`flex items-center gap-2 px-3 h-11 rounded-lg text-sm font-medium cursor-pointer ${
+                      active ? 'text-white' : 'muted'
+                    }`}
+                    style={{
+                      background: active ? 'var(--accent-soft)' : 'var(--surface-2)',
+                      border: `1px solid ${active ? 'var(--accent-line)' : 'var(--border)'}`,
+                    }}
+                  >
+                    <Icon name={item.icon} size={16} />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className={`px-4 pb-4 ${isRTL ? 'rtl' : ''}`}>
+              <button
+                onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+                className="btn w-full justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  <Icon name="globe" size={15} />
+                  {lang === 'en' ? 'العربية' : 'English'}
+                </span>
+                <span className="mono text-xs faint">{lang === 'en' ? 'AR' : 'EN'}</span>
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </nav>
   );
 }
 
@@ -272,120 +241,130 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
 }) {
   const { lang, t, isRTL } = useLanguage();
 
-  const features = [
+  const features: { icon: IconName; title: string; description: string; page: Page }[] = [
     {
-      icon: '📚',
+      icon: 'bookOpen',
       title: t('features.lessons.title'),
       description: `${totalEnhancedLessons + totalDbLessons} ${t('features.lessons.desc')}`,
-      color: 'from-cyan-500 to-blue-600',
-      page: 'lessons' as Page,
+      page: 'lessons',
     },
     {
-      icon: '🧪',
+      icon: 'flask',
       title: t('features.playground.title'),
       description: t('features.playground.desc'),
-      color: 'from-purple-500 to-pink-600',
-      page: 'playground' as Page,
+      page: 'playground',
     },
     {
-      icon: '🎯',
+      icon: 'target',
       title: t('features.interview.title'),
       description: `${interviewQuestions.length}+ ${t('features.interview.desc')}`,
-      color: 'from-orange-500 to-red-600',
-      page: 'interview' as Page,
+      page: 'interview',
     },
     {
-      icon: '🏆',
+      icon: 'trophy',
       title: t('features.gamification.title'),
       description: t('features.gamification.desc'),
-      color: 'from-green-500 to-emerald-600',
-      page: 'achievements' as Page,
+      page: 'achievements',
     },
   ];
 
-  const stats = [
-    { label: t('stats.totalLessons'), value: totalEnhancedLessons + totalDbLessons, icon: '📖' },
-    { label: t('stats.totalXP'), value: `${totalEnhancedXP}+`, icon: '⚡' },
-    { label: t('stats.interviewQ'), value: `${interviewQuestions.length}+`, icon: '🎯' },
-    { label: t('stats.skillLevels'), value: '3', icon: '🎖️' },
+  const stats: { label: string; value: string | number; icon: IconName }[] = [
+    { label: t('stats.totalLessons'), value: totalEnhancedLessons + totalDbLessons, icon: 'book' },
+    { label: t('stats.totalXP'), value: `${totalEnhancedXP}+`, icon: 'zap' },
+    { label: t('stats.interviewQ'), value: `${interviewQuestions.length}+`, icon: 'target' },
+    { label: t('stats.skillLevels'), value: '3', icon: 'award' },
   ];
 
   return (
     <div className={`min-h-screen ${isRTL ? 'rtl' : 'ltr'}`}>
       {/* Hero */}
-      <section className="relative pt-32 pb-20 px-4 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl" />
-          <div className="absolute top-40 right-10 w-96 h-96 bg-purple-500/8 rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative z-10 max-w-6xl mx-auto text-center">
-          <motion.div
-            initial={{ y: 50, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-8">
-              <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-              <span className="text-sm text-gray-300">
-                {t('home.badge')} <span className="text-cyan-400 font-semibold">Yehia Khalaf</span>
+      <section className="relative pt-32 pb-16 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className={`grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center ${isRTL ? 'text-right' : ''}`}>
+            <motion.div
+              initial={{ y: 16, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              <span className="badge badge-accent mb-6">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--success)' }} />
+                {t('home.badge')} <span className="font-semibold">Yehia Khalaf</span>
               </span>
-            </div>
 
-            <h1 className="text-5xl sm:text-7xl font-black mb-6 leading-tight">
-              <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-500 bg-clip-text text-transparent">
+              <h1 className="display mb-5">
                 {t('home.title1')}
-              </span>
-              <br />
-              <span className="text-white">{t('home.title2')}</span>
-            </h1>
+                <br />
+                <span style={{ color: 'var(--text-muted)' }}>{t('home.title2')}</span>
+              </h1>
 
-            <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-              {t('home.subtitle')}
-            </p>
+              <p className="lead max-w-xl mb-8">{t('home.subtitle')}</p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <motion.button
-                onClick={() => onNavigate('lessons')}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-lg shadow-lg shadow-cyan-500/25 cursor-pointer hover:shadow-cyan-500/40 transition-shadow"
-              >
-                {t('home.startLearning')}
-              </motion.button>
-              <motion.button
-                onClick={() => onNavigate('playground')}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 rounded-2xl glass text-white font-bold text-lg cursor-pointer hover:bg-white/10 transition-colors"
-              >
-                {t('home.openLab')}
-              </motion.button>
-            </div>
-          </motion.div>
+              <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
+                <button onClick={() => onNavigate('lessons')} className="btn btn-primary btn-lg">
+                  {t('home.startLearning')}
+                  <Icon name="arrowRight" size={17} />
+                </button>
+                <button onClick={() => onNavigate('playground')} className="btn btn-lg">
+                  <Icon name="flask" size={17} />
+                  {t('home.openLab')}
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Code panel */}
+            <motion.div
+              initial={{ y: 16, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="panel overflow-hidden hidden lg:block"
+            >
+              <div className="flex items-center gap-2 px-4 h-10" style={{ borderBottom: '1px solid var(--border)' }}>
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#3a4150' }} />
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#3a4150' }} />
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: '#3a4150' }} />
+                <span className="ml-2 text-xs faint mono">query.sql</span>
+              </div>
+              <pre className="p-5 mono text-[13px] leading-6 overflow-x-auto" style={{ color: 'var(--text-muted)' }}>
+{`SELECT   s.FirstName,
+         COUNT(c.CourseID) AS Courses
+FROM     Students s
+JOIN     Enrollments e ON e.StudentID = s.StudentID
+JOIN     Courses c     ON c.CourseID  = e.CourseID
+GROUP BY s.FirstName
+ORDER BY Courses DESC;`}
+              </pre>
+              <div className="px-5 py-3 flex items-center gap-2" style={{ borderTop: '1px solid var(--border)' }}>
+                <span className="badge badge-success">
+                  <Icon name="check" size={13} />
+                  8 rows · 2 ms
+                </span>
+                <span className="text-xs faint">graded on the real engine</span>
+              </div>
+            </motion.div>
+          </div>
 
           {/* Progress */}
           {completedLessons > 0 && (
             <motion.div
-              initial={{ y: 30, opacity: 0 }}
+              initial={{ y: 12, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="mt-12 max-w-md mx-auto glass rounded-2xl p-6"
+              transition={{ delay: 0.2 }}
+              className="panel p-5 mt-10 max-w-xl"
             >
-              <h3 className="text-white font-bold mb-3">{t('home.yourProgress')}</h3>
-              <div className="flex items-center justify-between text-sm mb-2">
-                <span className="text-gray-400">{t('home.level')} {level}</span>
-                <span className="text-cyan-400 font-bold">{xp} XP</span>
+              <div className={`flex items-center justify-between mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                <h3 className="h3">{t('home.yourProgress')}</h3>
+                <span className="badge mono">
+                  {t('home.level')} {level} · {xp} XP
+                </span>
               </div>
-              <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"
+              <div className="track">
+                <motion.span
                   initial={{ width: 0 }}
                   animate={{ width: `${Math.min((xp % 200) / 2, 100)}%` }}
-                  transition={{ duration: 1, delay: 0.8 }}
+                  transition={{ duration: 0.8 }}
                 />
               </div>
-              <p className="text-gray-500 text-xs mt-2">
+              <p className="text-xs faint mt-2">
                 {completedLessons}/{totalEnhancedLessons} {t('home.lessonsCompleted')}
               </p>
             </motion.div>
@@ -394,108 +373,118 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
       </section>
 
       {/* Stats */}
-      <section className="py-12 px-4">
-        <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="py-10 px-4">
+        <div className="max-w-6xl mx-auto panel grid grid-cols-2 md:grid-cols-4">
           {stats.map((stat, i) => (
             <motion.div
               key={stat.label}
-              initial={{ y: 30, opacity: 0 }}
+              initial={{ y: 8, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: 0.2 + i * 0.1 }}
-              className="glass rounded-2xl p-5 text-center card-hover"
+              transition={{ delay: 0.08 + i * 0.04 }}
+              className="p-5"
+              style={{
+                borderColor: 'var(--border)',
+                borderTop: i > 1 ? '1px solid var(--border)' : undefined,
+                borderLeft: i % 2 === 1 ? '1px solid var(--border)' : undefined,
+              }}
             >
-              <span className="text-3xl">{stat.icon}</span>
-              <p className="text-2xl font-black text-white mt-2">{stat.value}</p>
-              <p className="text-gray-500 text-sm">{stat.label}</p>
+              <div className="flex items-center gap-2 faint">
+                <Icon name={stat.icon} size={15} />
+                <span className="text-[12px]">{stat.label}</span>
+              </div>
+              <p className="mono text-[26px] font-semibold mt-2 tracking-tight leading-none">{stat.value}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
       {/* Features */}
-      <section className="py-16 px-4">
+      <section className="py-14 px-4">
         <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl sm:text-4xl font-black text-white mb-4">
-              {t('features.title')}
-            </h2>
-            <p className="text-gray-400 max-w-xl mx-auto">
-              {t('features.subtitle')}
-            </p>
-          </motion.div>
+          <div className="mb-8 max-w-2xl">
+            <p className="eyebrow mb-3">Platform</p>
+            <h2 className="h2 mb-3">{t('features.title')}</h2>
+            <p className="muted">{t('features.subtitle')}</p>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {features.map((feature, i) => (
-              <motion.button
-                key={feature.title}
-                initial={{ y: 30, opacity: 0 }}
-                whileInView={{ y: 0, opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.15 }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => onNavigate(feature.page)}
-                className={`glass rounded-2xl p-6 ${isRTL ? 'text-right' : 'text-left'} card-hover cursor-pointer group`}
-              >
-                <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform`}>
-                  {feature.icon}
-                </div>
-                <h3 className="text-xl font-bold text-white mb-2">{feature.title}</h3>
-                <p className="text-gray-400 text-sm">{feature.description}</p>
-              </motion.button>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {features.map((feature, i) => {
+              const featured = i === 0;
+              return (
+                <motion.button
+                  key={feature.title}
+                  initial={{ y: 12, opacity: 0 }}
+                  whileInView={{ y: 0, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.06 }}
+                  onClick={() => onNavigate(feature.page)}
+                  className={`panel panel-hover cursor-pointer group ${
+                    featured ? 'md:col-span-2 p-7' : 'p-6'
+                  } ${isRTL ? 'text-right' : 'text-left'}`}
+                >
+                  <div className={`flex items-start justify-between gap-6 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <div className="min-w-0">
+                      <div className={`flex items-center gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                        <span className="icon-tile">
+                          <Icon name={feature.icon} size={19} />
+                        </span>
+                        <h3 className={featured ? 'text-[19px] font-semibold tracking-tight' : 'h3'}>{feature.title}</h3>
+                      </div>
+                      <p className={`text-sm muted leading-relaxed ${featured ? 'mt-3 max-w-xl' : 'mt-2.5'}`}>
+                        {feature.description}
+                      </p>
+                      {featured && (
+                        <div className={`flex flex-wrap gap-1.5 mt-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                          <span className="badge badge-accent mono">{totalEnhancedLessons} SQL</span>
+                          <span className="badge badge-accent mono">{totalDbLessons} Database</span>
+                        </div>
+                      )}
+                    </div>
+                    <span className="faint transition-transform group-hover:translate-x-0.5 flex-none mt-1" style={isRTL ? { transform: 'scaleX(-1)' } : undefined}>
+                      <Icon name="arrowRight" size={18} />
+                    </span>
+                  </div>
+                </motion.button>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Roadmap */}
-      <section className="py-16 px-4">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl sm:text-4xl font-black text-white mb-4">
-              {t('roadmap.title')}
-            </h2>
-            <p className="text-gray-400">{t('roadmap.subtitle')}</p>
-          </motion.div>
+      <section className="py-14 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-8">
+            <p className="eyebrow mb-3">Roadmap</p>
+            <h2 className="h2 mb-3">{t('roadmap.title')}</h2>
+            <p className="muted">{t('roadmap.subtitle')}</p>
+          </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3">
             {enhancedLevels.map((lvl, i) => (
               <motion.div
                 key={lvl.level}
-                initial={{ x: isRTL ? 50 : -50, opacity: 0 }}
-                whileInView={{ x: 0, opacity: 1 }}
+                initial={{ y: 10, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.2 }}
-                className="glass rounded-2xl p-6 card-hover"
+                transition={{ delay: i * 0.05 }}
+                className="panel p-5"
               >
-                <div className="flex items-center gap-4 mb-3">
-                  <span className="text-4xl">{lvl.icon}</span>
-                  <div>
-                    <h3 className={`text-xl font-bold bg-gradient-to-r ${lvl.color} bg-clip-text text-transparent`}>
-                      {lvl.title[lang]}
-                    </h3>
-                    <p className="text-gray-400 text-sm">{lvl.description[lang]}</p>
+                <div className={`flex items-start gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                  <span className="icon-tile icon-tile-sm mono text-xs font-semibold">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="h3">{lvl.title[lang]}</h3>
+                    <p className="text-sm muted mt-1">{lvl.description[lang]}</p>
+                    <div className={`flex flex-wrap gap-1.5 mt-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                      {lvl.lessons.map((lesson) => (
+                        <span key={lesson.id} className="badge font-normal">
+                          {lesson.title[lang]}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <div className="flex flex-wrap gap-2 mt-3">
-                  {lvl.lessons.map((lesson) => (
-                    <span
-                      key={lesson.id}
-                      className="px-3 py-1 rounded-lg bg-white/5 text-gray-300 text-xs border border-white/10"
-                    >
-                      {lesson.icon} {lesson.title[lang]}
-                    </span>
-                  ))}
                 </div>
               </motion.div>
             ))}
@@ -504,28 +493,23 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
       </section>
 
       {/* CTA */}
-      <section className="py-20 px-4">
+      <section className="py-16 px-4">
         <motion.div
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 12, opacity: 0 }}
           whileInView={{ y: 0, opacity: 1 }}
           viewport={{ once: true }}
-          className="max-w-3xl mx-auto text-center glass rounded-3xl p-10"
+          className="max-w-4xl mx-auto panel p-10 text-center"
+          style={{ background: 'linear-gradient(180deg, rgba(34,211,238,0.06), transparent 60%), var(--surface)' }}
         >
-          <span className="text-5xl mb-4 block">🚀</span>
-          <h2 className="text-3xl font-black text-white mb-4">
-            {t('cta.title')}
-          </h2>
-          <p className="text-gray-400 mb-8">
-            {t('cta.subtitle')}
-          </p>
-          <motion.button
-            onClick={() => onNavigate('lessons')}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-10 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold text-lg shadow-lg shadow-purple-500/25 cursor-pointer"
-          >
+          <span className="icon-tile icon-tile-lg mx-auto mb-5">
+            <Icon name="sparkles" size={20} />
+          </span>
+          <h2 className="h2 mb-3">{t('cta.title')}</h2>
+          <p className="muted max-w-lg mx-auto mb-7">{t('cta.subtitle')}</p>
+          <button onClick={() => onNavigate('lessons')} className="btn btn-primary btn-lg">
             {t('cta.button')}
-          </motion.button>
+            <Icon name="arrowRight" size={17} />
+          </button>
         </motion.div>
       </section>
     </div>
@@ -544,148 +528,174 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
   const [track, setTrack] = useState<'sql' | 'db'>('sql');
   const levels = track === 'sql' ? enhancedLevels : dbFundamentalsLevels;
 
-  const trackOptions = [
+  const trackOptions: { id: 'sql' | 'db'; icon: IconName; label: string; count: number }[] = [
     {
-      id: 'sql' as const,
-      icon: '🧪',
+      id: 'sql',
+      icon: 'flask',
       label: lang === 'ar' ? 'مسار SQL' : 'SQL track',
       count: totalEnhancedLessons,
     },
     {
-      id: 'db' as const,
-      icon: '🗄️',
+      id: 'db',
+      icon: 'database',
       label: lang === 'ar' ? 'أساسيات قواعد البيانات' : 'Database Fundamentals',
       count: totalDbLessons,
     },
   ];
 
+  const totalInTrack = levels.reduce((a, l) => a + l.lessons.length, 0);
+  const completedInTrack = levels.reduce(
+    (a, l) => a + l.lessons.filter((lesson) => completedLessons.includes(lesson.id)).length,
+    0,
+  );
+
   return (
     <div className={`min-h-screen pt-28 pb-16 px-4 ${isRTL ? 'rtl' : 'ltr'}`}>
       <div className="max-w-5xl mx-auto">
         <motion.div
-          initial={{ y: 30, opacity: 0 }}
+          initial={{ y: 12, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="text-center mb-12"
+          className={`mb-8 ${isRTL ? 'text-right' : ''}`}
         >
-          <h1 className="text-4xl sm:text-5xl font-black text-white mb-4">
-            {t('lessons.title')}
-          </h1>
-          <p className="text-gray-400 text-lg">{t('lessons.subtitle')}</p>
-          <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full glass">
-            <span className="text-green-400 text-sm font-bold">
-              {completedLessons.length} / {levels.reduce((a, l) => a + l.lessons.length, 0)} {t('lessons.completed')}
+          <p className="eyebrow mb-3">{t('nav.lessons')}</p>
+          <div className={`flex flex-wrap items-end justify-between gap-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+            <div>
+              <h1 className="h2 mb-2" style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)' }}>
+                {t('lessons.title')}
+              </h1>
+              <p className="muted">{t('lessons.subtitle')}</p>
+            </div>
+            <span className="badge badge-success mono">
+              <Icon name="check" size={13} />
+              {completedInTrack} / {totalInTrack} {t('lessons.completed')}
             </span>
           </div>
         </motion.div>
 
-        {/* Track switcher: SQL Academy vs Database Fundamentals */}
-        <div className={`flex flex-wrap items-center justify-center gap-2 mb-10 ${isRTL ? 'flex-row-reverse' : ''}`}>
-          {trackOptions.map((option) => (
-            <button
-              key={option.id}
-              onClick={() => setTrack(option.id)}
-              className={`px-4 py-2.5 rounded-xl text-sm font-bold cursor-pointer transition-all border ${
-                track === option.id
-                  ? 'bg-cyan-500/15 text-white border-cyan-500/40'
-                  : 'bg-white/5 text-gray-400 border-white/10 hover:text-white'
-              }`}
-            >
-              <span className="mr-1">{option.icon}</span>
-              {option.label}
-              <span className="text-gray-500 font-normal"> ({option.count})</span>
-            </button>
-          ))}
+        {/* Track switcher */}
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10 ${isRTL ? 'text-right' : ''}`}
+        >
+          {trackOptions.map((option) => {
+            const active = track === option.id;
+            return (
+              <button
+                key={option.id}
+                onClick={() => setTrack(option.id)}
+                className={`panel panel-hover p-4 cursor-pointer flex items-center gap-3 ${
+                  isRTL ? 'flex-row-reverse text-right' : 'text-left'
+                }`}
+                style={
+                  active
+                    ? { borderColor: 'var(--accent-line)', background: 'var(--accent-soft)' }
+                    : undefined
+                }
+              >
+                <span className="icon-tile" style={active ? { color: 'var(--accent)', background: 'rgba(34,211,238,0.14)', borderColor: 'var(--accent-line)' } : undefined}>
+                  <Icon name={option.icon} size={18} />
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-semibold truncate">{option.label}</span>
+                  <span className="block text-xs faint mono mt-0.5">{option.count} lessons</span>
+                </span>
+                {active && (
+                  <span style={{ color: 'var(--accent)' }}>
+                    <Icon name="check" size={17} />
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="space-y-12">
+        <div className="space-y-10">
           {levels.map((levelGroup, groupIdx) => {
-            const completedInGroup = levelGroup.lessons.filter(l =>
-              completedLessons.includes(l.id)
-            ).length;
-            const progress = levelGroup.lessons.length > 0 
-              ? (completedInGroup / levelGroup.lessons.length) * 100 
+            const completedInGroup = levelGroup.lessons.filter((l) => completedLessons.includes(l.id)).length;
+            const progress = levelGroup.lessons.length > 0
+              ? (completedInGroup / levelGroup.lessons.length) * 100
               : 0;
 
             return (
               <motion.div
                 key={levelGroup.level}
-                initial={{ y: 30, opacity: 0 }}
+                initial={{ y: 12, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: groupIdx * 0.2 }}
+                transition={{ delay: groupIdx * 0.05 }}
               >
-                <div className={`flex items-center gap-4 mb-6 ${isRTL ? 'flex-row-reverse' : ''}`}>
-                  <span className="text-4xl">{levelGroup.icon}</span>
-                  <div className="flex-1">
-                    <h2 className={`text-2xl font-bold bg-gradient-to-r ${levelGroup.color} bg-clip-text text-transparent`}>
-                      {levelGroup.title[lang]}
-                    </h2>
-                    <p className="text-gray-500 text-sm">{levelGroup.description[lang]}</p>
-                    <div className="mt-2 flex items-center gap-3">
-                      <div className="flex-1 max-w-xs h-2 bg-white/10 rounded-full overflow-hidden">
-                        <motion.div
-                          className={`h-full bg-gradient-to-r ${levelGroup.color} rounded-full`}
-                          initial={{ width: 0 }}
-                          animate={{ width: `${progress}%` }}
-                          transition={{ duration: 1, delay: groupIdx * 0.3 }}
-                        />
-                      </div>
-                      <span className="text-gray-500 text-xs">
-                        {completedInGroup}/{levelGroup.lessons.length}
-                      </span>
+                <div className={`flex items-start gap-4 mb-5 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                  <span className="icon-tile">
+                    <Icon name={UNIT_ICONS[groupIdx % UNIT_ICONS.length]} size={18} />
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className={`flex items-baseline justify-between gap-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                      <h2 className="h3">{levelGroup.title[lang]}</h2>
+                      <span className="text-xs faint mono">{completedInGroup}/{levelGroup.lessons.length}</span>
+                    </div>
+                    <p className="text-sm muted mt-1">{levelGroup.description[lang]}</p>
+                    <div className="track mt-3">
+                      <motion.span
+                        initial={{ width: 0 }}
+                        animate={{ width: `${progress}%` }}
+                        transition={{ duration: 0.6, delay: groupIdx * 0.05 }}
+                      />
                     </div>
                   </div>
                 </div>
 
                 {levelGroup.lessons.length === 0 ? (
-                  <div className="glass rounded-2xl p-8 text-center">
-                    <span className="text-4xl block mb-3">🚧</span>
-                    <p className="text-gray-400">
-                      {lang === 'ar' ? 'قريبًا...' : 'Coming Soon...'}
+                  <div className="panel p-8 text-center">
+                    <span className="icon-tile mx-auto mb-3">
+                      <Icon name="clock" size={18} />
+                    </span>
+                    <p className="muted text-sm">
+                      {lang === 'ar' ? 'قريبًا...' : 'Coming soon'}
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {levelGroup.lessons.map((lesson, i) => {
                       const isCompleted = completedLessons.includes(lesson.id);
-
                       return (
                         <motion.button
                           key={lesson.id}
-                          initial={{ scale: 0.9, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{ delay: groupIdx * 0.2 + i * 0.1 }}
-                          whileHover={{ scale: 1.03, y: -4 }}
-                          whileTap={{ scale: 0.97 }}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: Math.min(groupIdx * 0.05 + i * 0.02, 0.3) }}
                           onClick={() => onSelectLesson(lesson)}
-                          className={`relative glass rounded-2xl p-5 ${isRTL ? 'text-right' : 'text-left'} transition-all cursor-pointer ${
-                            isCompleted ? 'border-green-500/30 bg-green-500/5' : 'hover:bg-white/5'
+                          className={`panel panel-hover p-4 cursor-pointer flex flex-col ${
+                            isRTL ? 'text-right' : 'text-left'
                           }`}
+                          style={isCompleted ? { borderColor: 'rgba(52,211,153,.28)' } : undefined}
                         >
-                          <div className={`absolute top-3 ${isRTL ? 'left-3' : 'right-3'}`}>
+                          <div className={`flex items-start justify-between gap-3 mb-3 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                            <span className="icon-tile icon-tile-sm">
+                              <Icon name={track === 'db' ? 'database' : 'table'} size={15} />
+                            </span>
                             {isCompleted ? (
-                              <span className="px-2 py-1 rounded-lg bg-green-500/20 text-green-400 text-xs font-bold">
-                                ✓ {t('lessons.completed')}
+                              <span className="badge badge-success">
+                                <Icon name="check" size={12} />
+                                {t('lessons.completed')}
                               </span>
                             ) : (
-                              <span className="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 text-xs font-bold">
-                                {t('lessons.new')}
-                              </span>
+                              <span className="badge">{t('lessons.new')}</span>
                             )}
                           </div>
 
-                          <span className="text-3xl block mb-3">{lesson.icon}</span>
-                          <h3 className={`text-white font-bold text-lg mb-1 ${isRTL ? 'pl-16' : 'pr-16'}`}>
+                          <h3 className="text-[15px] font-semibold leading-snug mb-1.5">
                             {lesson.title[lang]}
                           </h3>
-                          <p className="text-gray-500 text-sm mb-3">
+                          <p className="text-[13px] muted leading-relaxed flex-1">
                             {lesson.description[lang]}
                           </p>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-1 rounded-lg bg-yellow-500/10 text-yellow-400 text-xs font-bold">
-                              ⚡ {lesson.xp} {t('lessons.xp')}
+
+                          <div className={`flex items-center gap-2 mt-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                            <span className="badge mono">
+                              <Icon name="zap" size={12} />
+                              {lesson.xp} {t('lessons.xp')}
                             </span>
-                            <span className="px-2 py-1 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-bold">
-                              ⏱️ {lesson.duration}
+                            <span className="badge mono">
+                              <Icon name="clock" size={12} />
+                              {lesson.duration}
                             </span>
                           </div>
                         </motion.button>
@@ -776,7 +786,7 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen text-white font-sans" style={{ backgroundColor: '#0a0a1a' }}>
+    <div className="min-h-screen font-sans" style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}>
       <AnimatePresence>
         {isLoading && (
           <LoadingScreen onComplete={() => setIsLoading(false)} />
