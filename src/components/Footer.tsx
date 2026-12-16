@@ -54,8 +54,8 @@ export default function Footer({ onNavigate }: FooterProps) {
               </span>
             </div>
             <p className="muted text-sm mb-4 max-w-md">
-              An interactive learning platform to master SQL Server from zero to hero.
-              Built with passion by Yehia Khalaf.
+              Two tracks, 30 lessons, and a real SQL engine in the browser. Write the query,
+              run it against the tables, and get graded on the rows you return.
             </p>
             <div className="flex gap-3">
               {socialLinks.map((link) => (
@@ -64,9 +64,9 @@ export default function Footer({ onNavigate }: FooterProps) {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.2, y: -3 }}
+                  whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.9 }}
-                  className={`w-10 h-10 rounded-xl glass flex items-center justify-center text-lg transition-colors ${link.color} cursor-pointer`}
+                  className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer" style={{ background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text-muted)' }}
                   title={link.name}
                 >
                   <Icon name={(link as { icon: IconName }).icon} size={16} />
@@ -77,7 +77,7 @@ export default function Footer({ onNavigate }: FooterProps) {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-white font-semibold mb-4">Quick Links</h3>
+            <h3 className="text-[13px] font-semibold mb-3 eyebrow">Quick Links</h3>
             <ul className="space-y-2">
               {[
                 { label: 'Home', page: 'home' },
@@ -89,7 +89,7 @@ export default function Footer({ onNavigate }: FooterProps) {
                 <li key={item.page}>
                   <button
                     onClick={() => onNavigate(item.page)}
-                    className="text-gray-400 hover:text-cyan-400 text-sm transition-colors cursor-pointer"
+                    className="muted hover:text-white text-sm transition-colors cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -100,8 +100,8 @@ export default function Footer({ onNavigate }: FooterProps) {
 
           {/* Contact */}
           <div>
-            <h3 className="text-white font-semibold mb-4">Contact</h3>
-            <ul className="space-y-2 text-sm text-gray-400">
+            <h3 className="text-[13px] font-semibold mb-3 eyebrow">Contact</h3>
+            <ul className="space-y-2 text-sm muted">
               <li>Yehia Khalaf</li>
               <li>CS & AI Student</li>
               <li>Beni Suef University</li>
@@ -110,9 +110,9 @@ export default function Footer({ onNavigate }: FooterProps) {
                   href="https://wa.me/201028056862"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-green-400 hover:text-green-300 transition-colors"
+                  className="transition-colors" style={{ color: 'var(--accent)' }}
                 >
-                  WhatsApp Contact →
+                  WhatsApp contact
                 </a>
               </li>
             </ul>
@@ -120,13 +120,13 @@ export default function Footer({ onNavigate }: FooterProps) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-10 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-gray-500 text-sm text-center">
+        <div className="mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4" style={{ borderTop: '1px solid var(--border)' }}>
+          <p className="faint text-sm text-center">
             © 2026 Yehia Khalaf — All Rights Reserved.
           </p>
-          <p className="text-gray-600 text-xs text-center">
+          <p className="faint text-xs text-center">
             Designed & Developed by{' '}
-            <span className="text-purple-400 font-medium">Yehia Khalaf</span>
+            <span className="font-medium">Yehia Khalaf</span>
           </p>
         </div>
       </div>
