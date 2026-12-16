@@ -17,6 +17,10 @@ import { useUserProgress } from './store/useStore';
 import { enhancedLevels, totalEnhancedLessons, totalEnhancedXP, type EnhancedLesson } from './data/enhancedLessons';
 import { dbFundamentalsLevels, totalDbLessons } from './data/databaseFundamentals';
 import { dbDesignLevels, totalDbDesignLessons } from './data/databaseDesign';
+import { dbDesignLevels2, totalDbDesign2Lessons } from './data/databaseDesign2';
+import { dbDesignLevels3, totalDbDesign3Lessons } from './data/databaseDesign3';
+
+const dbExtraLessons = totalDbDesignLessons + totalDbDesign2Lessons + totalDbDesign3Lessons;
 import { interviewQuestions } from './data/interviewQuestions';
 
 // Components
@@ -246,7 +250,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
     {
       icon: 'bookOpen',
       title: t('features.lessons.title'),
-      description: `${totalEnhancedLessons + totalDbLessons + totalDbDesignLessons} ${t('features.lessons.desc')}`,
+      description: `${totalEnhancedLessons + totalDbLessons + dbExtraLessons} ${t('features.lessons.desc')}`,
       page: 'lessons',
     },
     {
@@ -270,7 +274,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
   ];
 
   const stats: { label: string; value: string | number; icon: IconName }[] = [
-    { label: t('stats.totalLessons'), value: totalEnhancedLessons + totalDbLessons + totalDbDesignLessons, icon: 'book' },
+    { label: t('stats.totalLessons'), value: totalEnhancedLessons + totalDbLessons + dbExtraLessons, icon: 'book' },
     { label: t('stats.totalXP'), value: `${totalEnhancedXP}+`, icon: 'zap' },
     { label: t('stats.interviewQ'), value: `${interviewQuestions.length}+`, icon: 'target' },
     { label: t('stats.skillLevels'), value: '3', icon: 'award' },
@@ -437,7 +441,7 @@ ORDER BY Courses DESC;`}
                       {featured && (
                         <div className={`flex flex-wrap gap-1.5 mt-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                           <span className="badge badge-accent mono">{totalEnhancedLessons} SQL</span>
-                          <span className="badge badge-accent mono">{totalDbLessons + totalDbDesignLessons} Database</span>
+                          <span className="badge badge-accent mono">{totalDbLessons + dbExtraLessons} Database</span>
                         </div>
                       )}
                     </div>
@@ -527,7 +531,9 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
 }) {
   const { lang, t, isRTL } = useLanguage();
   const [track, setTrack] = useState<'sql' | 'db'>('sql');
-  const levels = track === 'sql' ? enhancedLevels : [...dbFundamentalsLevels, ...dbDesignLevels];
+  const levels = track === 'sql'
+    ? enhancedLevels
+    : [...dbFundamentalsLevels, ...dbDesignLevels, ...dbDesignLevels2, ...dbDesignLevels3];
 
   const trackOptions: { id: 'sql' | 'db'; icon: IconName; label: string; count: number }[] = [
     {
@@ -540,7 +546,7 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
       id: 'db',
       icon: 'database',
       label: lang === 'ar' ? 'أساسيات قواعد البيانات' : 'Database Fundamentals',
-      count: totalDbLessons + totalDbDesignLessons,
+      count: totalDbLessons + dbExtraLessons,
     },
   ];
 
