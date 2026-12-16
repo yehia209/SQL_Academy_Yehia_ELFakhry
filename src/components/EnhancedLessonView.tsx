@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import type { EnhancedLesson, PracticeQuestion } from '../data/enhancedLessons';
 import { runQuery, compareResults } from '../sqllabs/sqlEngine';
+import Icon, { type IconName } from './Icon';
+import { plain } from '../utils/text';
 
 interface EnhancedLessonViewProps {
   lesson: EnhancedLesson;
@@ -35,13 +37,13 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
   const [showSolutions, setShowSolutions] = useState<Record<string, boolean>>({});
   const [completedTabs, setCompletedTabs] = useState(0);
 
-  const tabs: { id: TabId; label: string; icon: string }[] = [
-    { id: 'learn', label: t('lesson.tabs.learn'), icon: '📖' },
-    { id: 'visual', label: t('lesson.tabs.visual'), icon: '🎨' },
-    { id: 'examples', label: t('lesson.tabs.examples'), icon: '💻' },
-    { id: 'practice', label: t('lesson.tabs.practice'), icon: '✏️' },
-    { id: 'quiz', label: t('lesson.tabs.quiz'), icon: '❓' },
-    { id: 'summary', label: t('lesson.tabs.summary'), icon: '📋' },
+  const tabs: { id: TabId; label: string; icon: IconName }[] = [
+    { id: 'learn', label: t('lesson.tabs.learn'), icon: 'bookOpen' },
+    { id: 'visual', label: t('lesson.tabs.visual'), icon: 'eye' },
+    { id: 'examples', label: t('lesson.tabs.examples'), icon: 'code' },
+    { id: 'practice', label: t('lesson.tabs.practice'), icon: 'keyboard' },
+    { id: 'quiz', label: t('lesson.tabs.quiz'), icon: 'bulb' },
+    { id: 'summary', label: t('lesson.tabs.summary'), icon: 'layers' },
   ];
 
   // Track progress
@@ -61,7 +63,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
 
   // Render markdown-like text
   const renderText = (text: string) => {
-    const lines = text.split('\n');
+    const lines = plain(text).split('\n');
     return lines.map((line, i) => {
       const trimmed = line.trim();
       if (trimmed.startsWith('# ')) {
@@ -257,34 +259,31 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
           animate={{ y: 0, opacity: 1 }}
           className="mb-6"
         >
-          <button
-            onClick={onBack}
-            className={`flex items-center gap-2 text-gray-400 hover:text-white transition-colors mb-4 cursor-pointer`}
-          >
-            {isRTL ? '→' : '←'} {t('lesson.back')}
+          <button onClick={onBack} className="btn btn-sm btn-ghost mb-4 -ml-2">
+            <Icon name={isRTL ? 'arrowRight' : 'arrowLeft'} size={15} />
+            {t('lesson.back')}
           </button>
 
           <div className="flex items-start gap-4 flex-wrap">
-            <span className="text-5xl">{lesson.icon}</span>
-            <div className="flex-1">
-              <h1 className="text-3xl font-black text-white mb-1">{lesson.title[lang]}</h1>
-              <p className="text-gray-400 mb-2">{lesson.description[lang]}</p>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-lg bg-yellow-500/10 text-yellow-400 text-sm font-bold">
-                  ⚡ {lesson.xp} XP
+            <span className="icon-tile icon-tile-lg">
+              <Icon name="bookOpen" size={20} />
+            </span>
+            <div className="flex-1 min-w-0">
+              <h1 className="h2 mb-1.5">{plain(lesson.title[lang])}</h1>
+              <p className="muted text-sm mb-3">{plain(lesson.description[lang])}</p>
+              <div className="flex flex-wrap gap-1.5">
+                <span className="badge badge-warning mono">
+                  <Icon name="zap" size={12} />
+                  {lesson.xp} XP
                 </span>
-                <span className="px-3 py-1 rounded-lg bg-blue-500/10 text-blue-400 text-sm font-bold">
-                  ⏱️ {lesson.duration}
+                <span className="badge mono">
+                  <Icon name="clock" size={12} />
+                  {lesson.duration}
                 </span>
-                <span className={`px-3 py-1 rounded-lg text-sm font-bold ${
-                  lesson.level === 'beginner' ? 'bg-green-500/10 text-green-400' :
-                  lesson.level === 'intermediate' ? 'bg-blue-500/10 text-blue-400' :
-                  'bg-purple-500/10 text-purple-400'
-                }`}>
-                  {lesson.level}
-                </span>
+                <span className="badge">{lesson.level}</span>
                 {isCompleted && (
-                  <span className="px-3 py-1 rounded-lg bg-green-500/20 text-green-400 text-sm font-bold">
+                  <span className="badge badge-success">
+                    <Icon name="check" size={12} />
                     {t('lesson.completed')}
                   </span>
                 )}
@@ -293,18 +292,18 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
           </div>
 
           {/* Progress */}
-          <div className="mt-4 glass rounded-xl p-4">
+          <div className="mt-4 panel p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-gray-400">
-                {lang === 'ar' ? 'تقدم الدرس' : 'Lesson Progress'}
+              <span className="text-[13px] muted">
+                {lang === 'ar' ? 'تقدم الدرس' : 'Lesson progress'}
               </span>
-              <span className="text-sm text-cyan-400 font-bold">{completedTabs}/6</span>
+              <span className="text-[13px] mono accent">{completedTabs}/6</span>
             </div>
-            <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full"
+            <div className="track">
+              <motion.span
                 initial={{ width: 0 }}
                 animate={{ width: `${(completedTabs / 6) * 100}%` }}
+                style={{ display: 'block', height: '100%', background: 'var(--accent)', borderRadius: 999 }}
               />
             </div>
           </div>
@@ -318,18 +317,13 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               onClick={() => setActiveTab(tab.id)}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              className={`flex-shrink-0 px-4 py-2.5 rounded-xl font-medium text-sm transition-all cursor-pointer flex items-center gap-2 ${
-                activeTab === tab.id
-                  ? 'bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-white border border-cyan-500/30'
-                  : sectionProgress.has(tab.id)
-                  ? 'glass text-green-400'
-                  : 'glass text-gray-500 hover:text-gray-300'
-              }`}
+              className={`chip flex-shrink-0 h-9 ${activeTab === tab.id ? 'chip-active' : ''}`}
+              style={sectionProgress.has(tab.id) && activeTab !== tab.id ? { color: 'var(--success)' } : undefined}
             >
-              <span>{tab.icon}</span>
+              <Icon name={tab.icon} size={15} />
               <span className="hidden sm:inline">{tab.label}</span>
               {sectionProgress.has(tab.id) && activeTab !== tab.id && (
-                <span className="text-green-400 text-xs">✓</span>
+                <Icon name="check" size={13} />
               )}
             </motion.button>
           ))}
@@ -347,26 +341,26 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               className="space-y-6"
             >
               {/* Introduction */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-cyan-400 mb-4">{t('section.introduction')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.introduction')}</h2>
                 {renderText(lesson.introduction[lang])}
               </div>
 
               {/* Why We Need This */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-purple-400 mb-4">{t('section.whyNeed')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.whyNeed')}</h2>
                 {renderText(lesson.whyWeNeed[lang])}
               </div>
 
               {/* Real World Analogy */}
-              <div className="glass rounded-2xl p-6 border-l-4 border-yellow-500">
-                <h2 className="text-xl font-bold text-yellow-400 mb-4">{t('section.realWorld')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.realWorld')}</h2>
                 {renderText(lesson.realWorldAnalogy[lang])}
               </div>
 
               {/* Core Concept */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-green-400 mb-4">{t('section.concept')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.concept')}</h2>
                 {renderText(lesson.concept[lang])}
               </div>
             </motion.div>
@@ -382,8 +376,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               className="space-y-6"
             >
               {/* Syntax Breakdown */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-cyan-400 mb-4">{t('section.syntax')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.syntax')}</h2>
                 {renderCode(lesson.syntax.template)}
                 
                 <h3 className="text-lg font-bold text-white mt-6 mb-4">{t('section.breakdown')}</h3>
@@ -407,8 +401,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
 
               {/* Visual Tables */}
               {lesson.visualData?.tables && (
-                <div className="glass rounded-2xl p-6">
-                  <h2 className="text-xl font-bold text-purple-400 mb-4">
+                <div className="panel p-6">
+                  <h2 className="h3 mb-4">
                     {lang === 'ar' ? 'الجداول التوضيحية' : 'Visual Tables'}
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -492,8 +486,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               )}
 
               {/* Common Mistakes */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-red-400 mb-4">{t('section.commonMistakes')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.commonMistakes')}</h2>
                 <div className="space-y-4">
                   {lesson.commonMistakes.map((mistake, i) => (
                     <motion.div
@@ -503,7 +497,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
                       transition={{ delay: i * 0.15 }}
                       className="p-4 rounded-xl bg-red-500/5 border border-red-500/20"
                     >
-                      <p className="text-red-400 font-bold mb-2">❌ {mistake.mistake[lang]}</p>
+                      <p className="font-semibold mb-2 flex items-center gap-2" style={{ color: 'var(--danger)' }}><Icon name="close" size={15} />{plain(mistake.mistake[lang])}</p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2">
                         <div>
                           <p className="text-red-400 text-xs mb-1">Wrong:</p>
@@ -541,7 +535,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
                   initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{ delay: i * 0.15 }}
-                  className="glass rounded-2xl p-6"
+                  className="panel p-6"
                 >
                   <h3 className="text-lg font-bold text-white mb-2">
                     {i + 1}. {example.title[lang]}
@@ -577,8 +571,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               ))}
 
               {/* Pro Tips */}
-              <div className="glass rounded-2xl p-6 border-l-4 border-yellow-500">
-                <h2 className="text-xl font-bold text-yellow-400 mb-4">{t('section.tips')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.tips')}</h2>
                 <div className="space-y-2">
                   {lesson.tips[lang].map((tip, i) => (
                     <motion.div
@@ -808,8 +802,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               className="space-y-6"
             >
               {/* Key Takeaways */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-cyan-400 mb-4">{t('section.keyTakeaways')}</h2>
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">{t('section.keyTakeaways')}</h2>
                 <div className="space-y-2">
                   {lesson.summary[lang].map((point, i) => (
                     <motion.div
@@ -826,8 +820,8 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               </div>
 
               {/* Interview Questions */}
-              <div className="glass rounded-2xl p-6">
-                <h2 className="text-xl font-bold text-purple-400 mb-4">
+              <div className="panel p-6">
+                <h2 className="h3 mb-4">
                   🎯 {lang === 'ar' ? 'أسئلة المقابلات المتعلقة' : 'Related Interview Questions'}
                 </h2>
                 <div className="space-y-4">
