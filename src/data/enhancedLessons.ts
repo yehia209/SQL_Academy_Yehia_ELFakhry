@@ -200,6 +200,7 @@ export interface LevelGroup {
 const beginnerLessons: EnhancedLesson[] = [
   {
     id: 'intro-databases',
+    sourceSlides: 'ch1 slides 3-8; course book ch1 1.1-1.3',
     title: {
       en: 'Introduction to Databases',
       ar: 'مقدمة في قواعد البيانات',
@@ -214,16 +215,8 @@ const beginnerLessons: EnhancedLesson[] = [
     duration: '15 min',
     
     introduction: {
-      en: `Welcome to your SQL journey! 🎉 Before we write any code, let's understand what databases are and why every modern application uses them.
-
-Think about your phone's contact list. You have names, phone numbers, emails, and maybe photos for each person. That's essentially a small database! Now imagine a company with millions of customers, products, and orders. They need something much more powerful to organize all that data.
-
-That's where databases come in — they're like super-organized digital filing cabinets that can handle massive amounts of information and find any piece of data in milliseconds.`,
-      ar: `مرحبًا بك في رحلتك مع SQL! 🎉 قبل أن نكتب أي كود، دعنا نفهم ما هي قواعد البيانات ولماذا تستخدمها كل التطبيقات الحديثة.
-
-فكر في قائمة جهات الاتصال في هاتفك. لديك أسماء وأرقام هواتف وإيميلات وربما صور لكل شخص. هذه في الأساس قاعدة بيانات صغيرة! الآن تخيل شركة لديها ملايين العملاء والمنتجات والطلبات. يحتاجون شيئًا أقوى بكثير لتنظيم كل هذه البيانات.
-
-هنا يأتي دور قواعد البيانات — إنها مثل خزائن ملفات رقمية منظمة جدًا يمكنها التعامل مع كميات ضخمة من المعلومات وإيجاد أي جزء من البيانات في أجزاء من الثانية.`,
+      en: `A database system is a collection of interrelated data plus a set of programs to access that data, in an environment that is both convenient and efficient to use (course book ch1 1.1; lecture ch1 slides 3-5). The course uses one running example throughout: a university database of students, instructors and the courses they take.`,
+      ar: `نظام قواعد البيانات مجموعة من البيانات المترابطة مع مجموعة من البرامج للوصول إليها، في بيئة مريحة وفعّالة (كتاب المادة فصل 1، 1.1؛ سلايدات ch1 من 3 إلى 5). والمادة تستخدم مثالًا واحدًا متكررًا: قاعدة بيانات جامعة فيها الطلاب والمدرّسون والمقررات.`,
     },
     
     whyWeNeed: {
@@ -307,54 +300,8 @@ The system that organizes, searches, and manages everything.`,
     },
     
     concept: {
-      en: `**What is a Database?**
-
-A database is an organized collection of structured data stored electronically. It's designed to:
-- Store large amounts of data efficiently
-- Retrieve specific data quickly
-- Maintain data integrity and consistency
-- Allow multiple users to access data simultaneously
-
-**What is SQL Server?**
-
-Microsoft SQL Server is a relational database management system (RDBMS). "Relational" means data is stored in tables that can relate to each other.
-
-**Key Terminology:**
-
-| Term | Definition |
-|------|------------|
-| **Database** | A container for all your data |
-| **Table** | A collection of related data organized in rows and columns |
-| **Row (Record)** | A single entry in a table (one student, one product, etc.) |
-| **Column (Field)** | A specific attribute (Name, Age, Price, etc.) |
-| **Primary Key** | A unique identifier for each row |
-| **Foreign Key** | A link to a row in another table |
-| **Schema** | The blueprint/structure of your database |
-| **Query** | A request for data (using SQL language) |`,
-      ar: `**ما هي قاعدة البيانات؟**
-
-قاعدة البيانات هي مجموعة منظمة من البيانات المهيكلة المخزنة إلكترونيًا. مصممة لـ:
-- تخزين كميات كبيرة من البيانات بكفاءة
-- استرجاع بيانات محددة بسرعة
-- الحفاظ على سلامة واتساق البيانات
-- السماح لعدة مستخدمين بالوصول للبيانات في نفس الوقت
-
-**ما هو SQL Server؟**
-
-Microsoft SQL Server هو نظام إدارة قواعد بيانات علائقية (RDBMS). "علائقية" تعني أن البيانات مخزنة في جداول يمكنها الارتباط ببعضها.
-
-**المصطلحات الرئيسية:**
-
-| المصطلح | التعريف |
-|---------|---------|
-| **قاعدة البيانات** | حاوية لكل بياناتك |
-| **الجدول** | مجموعة من البيانات المرتبطة منظمة في صفوف وأعمدة |
-| **الصف (السجل)** | إدخال واحد في الجدول (طالب واحد، منتج واحد، إلخ) |
-| **العمود (الحقل)** | صفة محددة (الاسم، العمر، السعر، إلخ) |
-| **المفتاح الرئيسي** | معرف فريد لكل صف |
-| **المفتاح الخارجي** | رابط لصف في جدول آخر |
-| **المخطط** | مخطط/هيكل قاعدة بياناتك |
-| **الاستعلام** | طلب للبيانات (باستخدام لغة SQL) |`,
+      en: `Before database systems, applications were built directly on file systems, and the slides list what that costs: data redundancy and inconsistency, difficulty of access (a new program for every new task), data isolation, integrity problems, atomicity problems, concurrent-access anomalies and security problems (ch1 slides 6-8). A database system answers each of those. The book adds a point the slides leave implicit: the same college data could be kept on paper, and what computers change is how much data we can hold and how sophisticated the use can be (book ch1 1.1).`,
+      ar: `قبل أنظمة قواعد البيانات كانت التطبيقات تُبنى مباشرة على نظام الملفات، والسلايدات تسرد تكلفة ذلك: تكرار البيانات وتناقضها، وصعوبة الوصول (برنامج جديد لكل مهمة)، وعزل البيانات، ومشاكل السلامة، ومشاكل الذرّية، وشذوذ التزامن، ومشاكل الأمان (ch1 سلايدات 6-8). ونظام قواعد البيانات يعالج كل ذلك. ويضيف الكتاب نقطة ضمنها السلايدات: بيانات الكلية نفسها كان يمكن حفظها على ورق، وما تغيّره الحواسيب هو حجم البيانات الممكن وقدرة الاستخدام (كتاب فصل 1، 1.1).`,
     },
     
     visualData: {
@@ -643,6 +590,7 @@ USE SchoolDB;`,
   // SELECT STATEMENTS
   {
     id: 'select-basics',
+    sourceSlides: 'ch3 slides 12-16 (The select Clause); course book ch3 3.2.1',
     title: {
       en: 'SELECT Statements - Retrieving Data',
       ar: 'جملة SELECT - استرجاع البيانات',
@@ -657,16 +605,8 @@ USE SchoolDB;`,
     duration: '20 min',
     
     introduction: {
-      en: `Now that you understand what databases are, let's learn the most important SQL command you'll ever use: **SELECT**.
-
-You'll use SELECT in literally 90% of your SQL work. It's how you ask the database: "Hey, show me this data!" 
-
-Whether you're building a website, analyzing data, or creating reports — SELECT is your best friend. Master this, and you're already halfway to becoming a SQL pro! 🚀`,
-      ar: `الآن بعد أن فهمت ما هي قواعد البيانات، لنتعلم أهم أمر SQL ستستخدمه على الإطلاق: **SELECT**.
-
-ستستخدم SELECT في 90% من عملك مع SQL. إنها طريقتك لسؤال قاعدة البيانات: "هيه، أرني هذه البيانات!"
-
-سواء كنت تبني موقعًا، أو تحلل بيانات، أو تنشئ تقارير — SELECT هو صديقك المقرب. أتقن هذا، وأنت بالفعل في منتصف الطريق لتصبح محترف SQL! 🚀`,
+      en: `The select clause lists the attributes you want in the result; it is the projection of relational algebra written in SQL (ch3 slides 12-16; book ch4 projection).`,
+      ar: `جملة select تحدد الأعمدة المطلوبة في النتيجة، وهي إسقاط الجبر العلاقي مكتوبًا في SQL (ch3 سلايدات 12-16؛ كتاب فصل 4، الإسقاط).`,
     },
     
     whyWeNeed: {
@@ -742,48 +682,8 @@ Limit what you get back
     },
     
     concept: {
-      en: `**The SELECT Statement**
-
-SELECT is a DQL (Data Query Language) command used to retrieve data from one or more tables.
-
-**Basic Structure:**
-\`\`\`
-SELECT what_you_want
-FROM where_to_get_it
-\`\`\`
-
-**Key Variations:**
-
-| Syntax | Description |
-|--------|-------------|
-| SELECT * | Get ALL columns |
-| SELECT col1, col2 | Get specific columns |
-| SELECT DISTINCT col | Get unique values only |
-| SELECT TOP N | Get first N rows |
-| SELECT col AS alias | Rename column in results |
-
-**Important:** SELECT doesn't modify data — it only reads it. It's completely safe to run SELECT queries!`,
-      ar: `**جملة SELECT**
-
-SELECT هو أمر DQL (لغة استعلام البيانات) يستخدم لاسترجاع البيانات من جدول أو أكثر.
-
-**الهيكل الأساسي:**
-\`\`\`
-SELECT ماذا_تريد
-FROM من_أين
-\`\`\`
-
-**الاختلافات الرئيسية:**
-
-| الصيغة | الوصف |
-|--------|-------|
-| SELECT * | احصل على كل الأعمدة |
-| SELECT col1, col2 | احصل على أعمدة محددة |
-| SELECT DISTINCT col | احصل على القيم الفريدة فقط |
-| SELECT TOP N | احصل على أول N صفوف |
-| SELECT col AS alias | أعد تسمية العمود في النتائج |
-
-**مهم:** SELECT لا يعدل البيانات — فقط يقرأها. من الآمن تمامًا تشغيل استعلامات SELECT!`,
+      en: `SQL keeps duplicates unless you ask it not to: select dept_name from instructor returns one row per instructor, while select distinct dept_name removes the repeats, and the asterisk means all attributes (ch3 slides 12-16). The select list may also hold arithmetic on attributes and constants. Here the textbook model and SQL part company, and it is worth knowing: the result of a query is a relation only when you force distinct, otherwise it is a multiset.`,
+      ar: `SQL يحتفظ بالتكرار ما لم تطلب خلاف ذلك: select dept_name from instructor يعيد صفًا لكل مدرّس، أما select distinct dept_name فيحذف المكرر، والنجمة تعني كل الأعمدة (ch3 سلايدات 12-16). وقد تحمل قائمة select حسابات على الأعمدة والثوابت. وهنا يفترق النموذج النظري عن SQL، ومن المهم معرفته: نتيجة الاستعلام تكون علاقة فقط عند فرض distinct، وإلا فهي multiset.`,
     },
     
     visualData: {
@@ -1208,6 +1108,7 @@ FROM Students;`,
   // WHERE CLAUSE
   {
     id: 'where-clause',
+    sourceSlides: 'ch3 slides 12-17 and Null Values; course book ch3 3.4',
     title: {
       en: 'WHERE Clause - Filtering Data',
       ar: 'جملة WHERE - تصفية البيانات',
@@ -1222,22 +1123,8 @@ FROM Students;`,
     duration: '25 min',
     
     introduction: {
-      en: `You've learned to SELECT data, but what if you have a million rows and only need a few? That's where **WHERE** comes in!
-
-WHERE is like a bouncer at a club 🚪 — it checks each row and only lets through the ones that meet your conditions.
-
-"Show me all students" → SELECT * FROM Students
-"Show me students with grade A" → SELECT * FROM Students **WHERE Grade = 'A'**
-
-This is where SQL starts getting really powerful! 💪`,
-      ar: `تعلمت كيف تختار البيانات، لكن ماذا لو كان لديك مليون صف وتحتاج فقط بعضها؟ هنا يأتي دور **WHERE**!
-
-WHERE مثل حارس النادي 🚪 — يفحص كل صف ويمرر فقط الذين يحققون شروطك.
-
-"أرني كل الطلاب" ← SELECT * FROM Students
-"أرني الطلاب بتقدير A" ← SELECT * FROM Students **WHERE Grade = 'A'**
-
-هنا يبدأ SQL بأن يصبح قويًا حقًا! 💪`,
+      en: `The where clause states the condition the result must satisfy; it is the selection of relational algebra (ch3 slides 12-17; book ch4 selection).`,
+      ar: `جملة where تحدد الشرط الذي يجب أن تحققه النتيجة، وهي اختيار الجبر العلاقي (ch3 سلايدات 12-17؛ كتاب فصل 4، الاختيار).`,
     },
     
     whyWeNeed: {
@@ -1299,44 +1186,8 @@ WHERE date = TODAY AND type = 'meeting'`,
     },
     
     concept: {
-      en: `**WHERE Clause Operators**
-
-| Operator | Meaning | Example |
-|----------|---------|---------|
-| = | Equal to | WHERE Age = 20 |
-| <> or != | Not equal | WHERE Grade <> 'F' |
-| > | Greater than | WHERE Salary > 5000 |
-| < | Less than | WHERE Age < 18 |
-| >= | Greater or equal | WHERE Score >= 60 |
-| <= | Less or equal | WHERE Price <= 100 |
-| BETWEEN | Range (inclusive) | WHERE Age BETWEEN 18 AND 25 |
-| IN | Match any in list | WHERE City IN ('Cairo', 'Giza') |
-| LIKE | Pattern matching | WHERE Name LIKE 'A%' |
-| IS NULL | Check for NULL | WHERE Phone IS NULL |
-
-**Logical Operators:**
-- **AND**: Both conditions must be true
-- **OR**: At least one condition must be true  
-- **NOT**: Negates the condition`,
-      ar: `**معاملات جملة WHERE**
-
-| المعامل | المعنى | مثال |
-|---------|--------|------|
-| = | يساوي | WHERE Age = 20 |
-| <> أو != | لا يساوي | WHERE Grade <> 'F' |
-| > | أكبر من | WHERE Salary > 5000 |
-| < | أصغر من | WHERE Age < 18 |
-| >= | أكبر أو يساوي | WHERE Score >= 60 |
-| <= | أصغر أو يساوي | WHERE Price <= 100 |
-| BETWEEN | نطاق (شامل) | WHERE Age BETWEEN 18 AND 25 |
-| IN | يطابق أي من القائمة | WHERE City IN ('Cairo', 'Giza') |
-| LIKE | مطابقة النمط | WHERE Name LIKE 'A%' |
-| IS NULL | تحقق من NULL | WHERE Phone IS NULL |
-
-**المعاملات المنطقية:**
-- **AND**: كلا الشرطين يجب أن يكونا صحيحين
-- **OR**: على الأقل شرط واحد يجب أن يكون صحيحًا
-- **NOT**: ينفي الشرط`,
+      en: `Conditions combine comparisons (=, <, <=, >, >=, <>) with and, or and not, and they may compare two attributes as well as an attribute with a constant (ch3 slides 12-17). Nulls need care: the slides say null means an unknown value or that a value does not exist, while the course book splits it into three cases: not defined yet, inapplicable to that tuple, or unknown. A comparison with null is neither true nor false, so those rows are not returned.`,
+      ar: `الشروط تجمع المقارنات (=, <, <=, >, >=, <>) بـ and و or و not، وقد تقارن عمودين أو عمودًا بقيمة ثابتة (ch3 سلايدات 12-17). والقيم الفارغة تحتاج حذرًا: السلايدات تقول إن null تعني قيمة مجهولة أو غير موجودة، أما كتاب المادة فيفصلها إلى ثلاث حالات: لم تُعرف بعد، أو لا تنطبق على الصف، أو مجهولة. والمقارنة مع null ليست صحيحة ولا خاطئة، فلا تُعاد تلك الصفوف.`,
     },
     
     visualData: {
@@ -1711,6 +1562,7 @@ SELECT * FROM Students WHERE Name LIKE '____';`,
 const intermediateLessons: EnhancedLesson[] = [
   {
     id: 'joins',
+    sourceSlides: 'ch4 slides 3-18; Section 7; course book ch4 4.1.5-4.1.6',
     title: {
       en: 'JOINs - Connecting Tables',
       ar: 'JOINs - ربط الجداول',
@@ -1725,32 +1577,8 @@ const intermediateLessons: EnhancedLesson[] = [
     duration: '35 min',
     
     introduction: {
-      en: `Welcome to JOINs — the **superpower** of relational databases! 🦸‍♂️
-
-Here's the thing: in real databases, data is split across multiple tables. Why? Because it's more efficient and prevents data duplication.
-
-**The Problem:**
-- Students are in one table
-- Courses are in another table  
-- Enrollments link them together
-
-**The Solution: JOINs!**
-JOINs let you combine related data from different tables into one result. It's like having puzzle pieces scattered across different boxes, and JOINs help you put them together! 🧩
-
-This is THE most important concept in SQL. Master JOINs, and you can handle almost any database query!`,
-      ar: `مرحبًا بك في JOINs — **القوة الخارقة** لقواعد البيانات العلائقية! 🦸‍♂️
-
-هذه الفكرة: في قواعد البيانات الحقيقية، البيانات موزعة على جداول متعددة. لماذا؟ لأنه أكثر كفاءة ويمنع تكرار البيانات.
-
-**المشكلة:**
-- الطلاب في جدول واحد
-- المواد في جدول آخر
-- التسجيل يربطهم معًا
-
-**الحل: JOINs!**
-JOINs تسمح لك بدمج البيانات المرتبطة من جداول مختلفة في نتيجة واحدة. إنها مثل قطع الأحجية المتناثرة في صناديق مختلفة، و JOINs تساعدك على تجميعها! 🧩
-
-هذا أهم مفهوم في SQL. أتقن JOINs، ويمكنك التعامل مع أي استعلام قاعدة بيانات تقريبًا!`,
+      en: `A join combines rows of two relations that match under some condition, and it fixes which attributes the result carries (ch4 slides 3-18; book ch4 join).`,
+      ar: `الوصل يجمع صفوف علاقتين تتحقق فيهما بعض الشروط، ويحدد أعمدة النتيجة (ch4 سلايدات 3-18؛ كتاب فصل 4، الوصل).`,
     },
     
     whyWeNeed: {
@@ -1836,44 +1664,8 @@ Like trying to match EVERY piece with EVERY other piece — usually creates a me
     },
     
     concept: {
-      en: `**Types of JOINs**
-
-| JOIN Type | Description | Returns |
-|-----------|-------------|---------|
-| INNER JOIN | Matching rows only | Intersection ∩ |
-| LEFT JOIN | All left + matching right | Left + matches |
-| RIGHT JOIN | All right + matching left | Right + matches |
-| FULL OUTER JOIN | All rows from both | Union ∪ |
-| CROSS JOIN | Cartesian product | All combinations |
-| SELF JOIN | Table with itself | Hierarchical data |
-
-**The Key: ON Clause**
-Every JOIN (except CROSS) needs an ON clause that specifies HOW to match rows:
-\`\`\`sql
-SELECT * FROM TableA
-INNER JOIN TableB ON TableA.id = TableB.a_id
-\`\`\`
-
-This says: "Match rows where TableA's id equals TableB's a_id"`,
-      ar: `**أنواع JOINs**
-
-| نوع JOIN | الوصف | يُرجع |
-|----------|-------|-------|
-| INNER JOIN | الصفوف المتطابقة فقط | التقاطع ∩ |
-| LEFT JOIN | كل اليسار + اليمين المتطابق | اليسار + التطابقات |
-| RIGHT JOIN | كل اليمين + اليسار المتطابق | اليمين + التطابقات |
-| FULL OUTER JOIN | كل الصفوف من الاثنين | الاتحاد ∪ |
-| CROSS JOIN | الضرب الديكارتي | كل التركيبات |
-| SELF JOIN | الجدول مع نفسه | البيانات الهرمية |
-
-**المفتاح: جملة ON**
-كل JOIN (ما عدا CROSS) يحتاج جملة ON تحدد كيفية مطابقة الصفوف:
-\`\`\`sql
-SELECT * FROM TableA
-INNER JOIN TableB ON TableA.id = TableB.a_id
-\`\`\`
-
-هذا يقول: "طابق الصفوف حيث id من TableA يساوي a_id من TableB"`,
+      en: `The slides give three forms: natural join matches on all common attributes and keeps one copy of them; join ... using names the common attribute; join ... on takes any predicate, so from student join takes on student.ID = takes.ID means the same as the two tables in from with that predicate in where (ch4 slides). Outer joins (left, right, full) keep unmatched rows and fill the other side with nulls, which is how the slides keep a course that has no prerequisite. The book's definition is the same idea: two tuples are joinable when they agree on every common attribute, and the join of the tables is the table of all joins of joinable tuples.`,
+      ar: `السلايدات تعرض ثلاث صور: natural join يطابق على كل الأعمدة المشتركة ويحتفظ بنسخة واحدة منها؛ و join ... using يذكر العمود المشترك؛ و join ... on يأخذ أي شرط، فـ from student join takes on student.ID = takes.ID تعني نفس معنى الجدولين في from مع الشرط في where (ch4). والوصل الخارجي (left و right و full) يحتفظ بالصفوف غير المتطابقة ويملأ الجانب الآخر بـ null، وهكذا تُبقي السلايدات مقررًا بلا متطلب سابق. وتعريف الكتاب هو الفكرة نفسها: الصفان قابلان للوصل إذا اتفقا في كل عمود مشترك، ووصل الجدولين جدول كل أوصال الصفوف القابلة للوصل.`,
     },
     
     visualData: {
