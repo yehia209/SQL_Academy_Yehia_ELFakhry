@@ -11,6 +11,7 @@ import type { EnhancedLesson } from './enhancedLessons';
 // Subqueries Lesson
 export const subqueriesLesson: EnhancedLesson = {
   id: 'subqueries',
+  sourceSlides: 'ch3 slides 35-52; section 9',
   title: {
     en: 'Subqueries - Queries Inside Queries',
     ar: 'الاستعلامات الفرعية - استعلامات داخل استعلامات',
@@ -25,30 +26,8 @@ export const subqueriesLesson: EnhancedLesson = {
   duration: '30 min',
 
   introduction: {
-    en: `Sometimes you need to use the result of one query to answer another question. That's where **Subqueries** come in!
-
-**Example problem:**
-"Find all students who scored **above average**"
-
-You need to:
-1. First calculate the average score
-2. Then find students above that average
-
-Without subqueries, you'd need two separate queries. With subqueries, you can do it all in ONE! 🎯
-
-Think of it like Russian nesting dolls 🪆 — a query inside a query!`,
-    ar: `أحيانًا تحتاج استخدام نتيجة استعلام للإجابة على سؤال آخر. هنا تأتي **الاستعلامات الفرعية**!
-
-**مثال للمشكلة:**
-"جد كل الطلاب الذين سجلوا **فوق المتوسط**"
-
-تحتاج أن:
-1. أولاً تحسب متوسط الدرجات
-2. ثم تجد الطلاب فوق ذلك المتوسط
-
-بدون الاستعلامات الفرعية، ستحتاج استعلامين منفصلين. معها، يمكنك فعلها في واحد! 🎯
-
-فكر فيها مثل الدمى الروسية المتداخلة 🪆 — استعلام داخل استعلام!`,
+    en: `A subquery is a select-from-where expression nested inside another query; it can sit in the where clause, in the from clause, or in the select list (ch3 slides 35-52).`,
+    ar: `الاستعلام الفرعي تعبير select-from-where داخل استعلام آخر؛ وقد يوضع في where أو في from أو في قائمة select (ch3 سلايدات 35-52).`,
   },
 
   whyWeNeed: {
@@ -132,36 +111,8 @@ The database:
   },
 
   concept: {
-    en: `**Types of Subqueries**
-
-| Type | Returns | Example Use |
-|------|---------|-------------|
-| Scalar | Single value | WHERE col > (SELECT AVG...) |
-| List | Multiple values | WHERE col IN (SELECT...) |
-| Table | Result set | FROM (SELECT...) AS t |
-| Correlated | References outer | WHERE EXISTS (SELECT...) |
-
-**Where Can You Use Subqueries?**
-- In **WHERE** clause (most common)
-- In **FROM** clause (derived tables)
-- In **SELECT** clause (calculated columns)
-- In **HAVING** clause
-- With **IN**, **EXISTS**, **ANY**, **ALL**`,
-    ar: `**أنواع الاستعلامات الفرعية**
-
-| النوع | يُرجع | مثال الاستخدام |
-|-------|-------|----------------|
-| Scalar | قيمة واحدة | WHERE col > (SELECT AVG...) |
-| List | عدة قيم | WHERE col IN (SELECT...) |
-| Table | مجموعة نتائج | FROM (SELECT...) AS t |
-| Correlated | يشير للخارجي | WHERE EXISTS (SELECT...) |
-
-**أين يمكنك استخدام الاستعلامات الفرعية؟**
-- في جملة **WHERE** (الأكثر شيوعًا)
-- في جملة **FROM** (الجداول المشتقة)
-- في جملة **SELECT** (أعمدة محسوبة)
-- في جملة **HAVING**
-- مع **IN**، **EXISTS**، **ANY**، **ALL**`,
+    en: `Set membership uses in and not in with a subquery; comparisons against a subquery that returns several rows need some or all; exists tests whether the subquery returns any row, and not exists is how the slides write a for-all query. A subquery in the select list must return a single value, and the with clause names a temporary relation for that one query (ch3 slides 35-52).`,
+    ar: `عضوية المجموعة تُكتب بـ in و not in مع استعلام فرعي؛ والمقارنة باستعلام يعيد عدة صفوف تحتاج some أو all؛ و exists تختبر إن كان الاستعلام يعيد أي صف، وبـ not exists تكتب السلايدات استعلام «لكل». والاستعلام الفرعي في قائمة select يجب أن يعيد قيمة واحدة، وجملة with تسمّي علاقة مؤقتة لذلك الاستعلام فقط (ch3 سلايدات 35-52).`,
   },
 
   visualData: {
@@ -381,6 +332,7 @@ WHERE Score > (SELECT AVG(Score) FROM Students);  -- Returns one value`,
 // Stored Procedures Lesson
 export const storedProceduresLesson: EnhancedLesson = {
   id: 'stored-procedures',
+  sourceSlides: 'view & stored procedure.ppt slides 11-25 and later (Oracle section deck)',
   title: {
     en: 'Stored Procedures - Reusable SQL Programs',
     ar: 'الإجراءات المخزنة - برامج SQL قابلة لإعادة الاستخدام',
@@ -395,36 +347,8 @@ export const storedProceduresLesson: EnhancedLesson = {
   duration: '35 min',
 
   introduction: {
-    en: `Imagine you have a complex report that requires 50 lines of SQL. Every time you need it, you copy-paste all that code. Annoying, right? 😤
-
-**Stored Procedures** are like saving your SQL code in a reusable package! 📦
-
-Think of them like functions in programming:
-- Give it a name
-- Add parameters (optional)
-- Write the logic once
-- Call it anytime with: EXEC GetReport
-
-They're the **backbone of database applications** — used for:
-- Business logic
-- Data validation
-- Complex operations
-- Security (users call procedures, not direct tables)`,
-    ar: `تخيل لديك تقرير معقد يتطلب 50 سطر من SQL. كل مرة تحتاجه، تنسخ كل ذلك الكود. مزعج، صح؟ 😤
-
-**الإجراءات المخزنة** مثل حفظ كود SQL في حزمة قابلة لإعادة الاستخدام! 📦
-
-فكر فيها مثل الدوال في البرمجة:
-- أعطها اسمًا
-- أضف معاملات (اختياري)
-- اكتب المنطق مرة واحدة
-- استدعها في أي وقت بـ: EXEC GetReport
-
-إنها **العمود الفقري لتطبيقات قواعد البيانات** — تُستخدم لـ:
-- منطق العمل
-- التحقق من البيانات
-- العمليات المعقدة
-- الأمان (المستخدمون يستدعون الإجراءات، ليس الجداول مباشرة)`,
+    en: `A stored procedure is SQL code saved in the database and reused by name. The section deck defines it as precompiled SQL that you can save and call again, with parameters so it can act on the values passed to it.`,
+    ar: `الإجراء المخزّن كود SQL محفوظ في قاعدة البيانات يُعاد استخدامه بالاسم. سلايدات السكشن تعرّفه بأنه كود SQL مترجم مسبقًا يمكن حفظه واستدعاؤه، وله معاملات ليعمل على القيم الممررة.`,
   },
 
   whyWeNeed: {
@@ -492,36 +416,8 @@ They're the **backbone of database applications** — used for:
   },
 
   concept: {
-    en: `**Stored Procedure Components**
-
-| Component | Purpose |
-|-----------|---------|
-| CREATE PROCEDURE | Define a new procedure |
-| Parameters (@) | Input/output values |
-| AS BEGIN...END | Procedure body |
-| EXEC / EXECUTE | Run the procedure |
-| ALTER PROCEDURE | Modify existing |
-| DROP PROCEDURE | Delete procedure |
-
-**Parameter Types:**
-- **Input**: Pass values IN (default)
-- **Output**: Get values OUT
-- **Input/Output**: Both ways`,
-    ar: `**مكونات الإجراء المخزن**
-
-| المكون | الغرض |
-|--------|-------|
-| CREATE PROCEDURE | تعريف إجراء جديد |
-| Parameters (@) | قيم الإدخال/الإخراج |
-| AS BEGIN...END | جسم الإجراء |
-| EXEC / EXECUTE | تشغيل الإجراء |
-| ALTER PROCEDURE | تعديل الموجود |
-| DROP PROCEDURE | حذف الإجراء |
-
-**أنواع المعاملات:**
-- **Input**: تمرير قيم للداخل (افتراضي)
-- **Output**: الحصول على قيم للخارج
-- **Input/Output**: كلا الاتجاهين`,
+    en: `The reason is the same as for a view: the logic lives in the database once instead of in every application that needs it. The section deck lists code reusability, one place to change the logic, and parameter passing. Its Oracle syntax is create or replace procedure ... is ... begin ... end, called with exec, which differs from SQL Server's create procedure ... as begin ... end: same idea, different dialect, and the slides in this course teach the Oracle form.`,
+    ar: `السبب هو سبب العرض (view) نفسه: المنطق يعيش في قاعدة البيانات مرة واحدة بدل كل تطبيق يحتاجه. وسلايدات السكشن تذكر إعادة استخدام الكود، ومكانًا واحدًا لتعديل المنطق، وتمرير المعاملات. وصيغتها أوراكل: create or replace procedure ... is ... begin ... end وتُستدعى بـ exec، وهي مختلفة عن صيغة SQL Server: create procedure ... as begin ... end. الفكرة واحدة والصيغة تختلف، وسلايدات المادة تعلّم صيغة أوراكل.`,
   },
 
   visualData: {
@@ -789,6 +685,7 @@ END;`,
 // Indexes Lesson
 export const indexesLesson: EnhancedLesson = {
   id: 'indexes',
+  sourceSlides: 'ch4 slides (Index Definition in SQL); view & stored procedure.ppt database objects',
   title: {
     en: 'Indexes - Supercharge Your Queries',
     ar: 'الفهارس - شحن استعلاماتك بالطاقة',
@@ -803,22 +700,8 @@ export const indexesLesson: EnhancedLesson = {
   duration: '30 min',
 
   introduction: {
-    en: `Your query works... but it takes 30 seconds. On a table with millions of rows, that's a disaster! 🐌
-
-**Indexes** are the solution! They're like the index at the back of a book — instead of reading every page to find "SQL", you look it up and jump directly there.
-
-Without index: Scan ALL 10 million rows 😫
-With index: Jump directly to matching rows! ⚡
-
-Indexes can make your queries **100x to 1000x faster**! But they're not free — they take space and slow down writes. Learning when and how to use them is a **key skill** for any database professional.`,
-    ar: `استعلامك يعمل... لكنه يستغرق 30 ثانية. على جدول بملايين الصفوف، هذه كارثة! 🐌
-
-**الفهارس** هي الحل! إنها مثل الفهرس في نهاية الكتاب — بدلاً من قراءة كل صفحة لإيجاد "SQL"، تبحث عنها وتقفز مباشرة هناك.
-
-بدون فهرس: مسح كل 10 مليون صف 😫
-مع فهرس: القفز مباشرة للصفوف المطابقة! ⚡
-
-الفهارس يمكن أن تجعل استعلاماتك **أسرع 100 إلى 1000 مرة**! لكنها ليست مجانية — تأخذ مساحة وتبطئ الكتابة. تعلم متى وكيف تستخدمها هو **مهارة رئيسية** لأي محترف قواعد بيانات.`,
+    en: `An index is an extra structure on a relation that lets the system find rows without reading every record (ch4 slides, Index Definition in SQL).`,
+    ar: `الفهرس بنية إضافية على العلاقة تسمح للنظام بإيجاد الصفوف دون قراءة كل السجلات (ch4، Index Definition in SQL).`,
   },
 
   whyWeNeed: {
@@ -874,42 +757,8 @@ Names are alphabetical. Jump to "K" section, then "Kh", then "Khalaf". Found in 
   },
 
   concept: {
-    en: `**Clustered vs Non-Clustered**
-
-| Feature | Clustered | Non-Clustered |
-|---------|-----------|---------------|
-| Count per table | ONE only | Multiple (999 max) |
-| Data storage | Sorts actual data | Separate structure |
-| Speed | Fastest for range | Fast for lookups |
-| Size | No extra space | Uses additional space |
-| Created by | PRIMARY KEY | CREATE INDEX |
-
-**When to Create Indexes:**
-✅ Columns in WHERE clauses
-✅ Columns in JOIN conditions
-✅ Columns in ORDER BY
-✅ Foreign key columns
-❌ Small tables (< 1000 rows)
-❌ Heavily updated columns
-❌ Columns with few unique values`,
-    ar: `**Clustered مقابل Non-Clustered**
-
-| الميزة | Clustered | Non-Clustered |
-|--------|-----------|---------------|
-| العدد لكل جدول | واحد فقط | متعدد (999 كحد أقصى) |
-| تخزين البيانات | يرتب البيانات الفعلية | هيكل منفصل |
-| السرعة | الأسرع للنطاقات | سريع للبحث |
-| الحجم | لا مساحة إضافية | يستخدم مساحة إضافية |
-| أُنشئ بواسطة | PRIMARY KEY | CREATE INDEX |
-
-**متى تنشئ فهارس:**
-✅ الأعمدة في جمل WHERE
-✅ الأعمدة في شروط JOIN
-✅ الأعمدة في ORDER BY
-✅ أعمدة المفاتيح الخارجية
-❌ الجداول الصغيرة (< 1000 صف)
-❌ الأعمدة المُحدثة كثيرًا
-❌ الأعمدة بقيم فريدة قليلة`,
+    en: `The slides define it as create index NAME on RELATION(attribute) and give the reason: many queries touch only a small proportion of the records, and reading every record is wasteful. The section deck lists an index among the database objects whose job is to improve the performance of some queries. An index changes how fast a query runs, never what it returns, and it costs space and slows inserts and updates, so it is a trade rather than a free win.`,
+    ar: `السلايدات تعرّفه بـ create index على العلاقة والعمود، وتذكر السبب: كثير من الاستعلامات تمس جزءًا صغيرًا من السجلات، وقراءة كل سجل إهدار. وسلايدات السكشن تذكر الفهرس بين كائنات قاعدة البيانات التي مهمتها تحسين أداء بعض الاستعلامات. والفهرس يغيّر سرعة الاستعلام لا نتيجته، لكنه يستهلك مساحة ويبطئ الإدخال والتعديل، فهو مقايضة لا مكسب مجاني.`,
   },
 
   visualData: {
