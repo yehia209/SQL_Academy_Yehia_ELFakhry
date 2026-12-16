@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { challenges, challengeCategories, totalChallengeXP, type Challenge, type TableData } from './challenges';
 import { validateQuery, generateFeedback, type ValidationResult } from './validator';
+import Icon from '../components/Icon';
+import { plain } from '../utils/text';
 
 // ═══════════════════════════════════════════════════════════════
 // SAVED STATE HELPERS
@@ -42,7 +44,7 @@ function MiniTable({ table, compact, maxRows, highlightRows }: { table: TableDat
     <div className="overflow-x-auto rounded-xl border border-white/10">
       {!compact && (
         <div className="px-3 py-1.5 bg-gray-800/80 border-b border-white/10">
-          <span className="text-cyan-400 font-bold text-xs">📋 {table.name}</span>
+          <span className="text-cyan-400 font-bold text-xs flex items-center gap-1.5"><Icon name="table" size={12} />{table.name}</span>
           {maxRows && table.rows.length > maxRows && (
             <span className="text-gray-600 text-[10px] ml-2">({table.rows.length} total)</span>
           )}
@@ -101,7 +103,7 @@ function VisualTransformation({ challenge, lang }: { challenge: Challenge; lang:
         className="text-center py-2"
       >
         <div className="inline-flex flex-col items-center gap-1">
-          <span className="text-2xl">⬇️</span>
+          <span className="text-2xl"></span>
           <span className="text-gray-500 text-xs font-mono px-3 py-1 rounded-lg bg-gray-800/50">
             {challenge.expectedQuery.length > 60 ? challenge.expectedQuery.substring(0, 57) + '…' : challenge.expectedQuery}
           </span>
@@ -117,7 +119,7 @@ function VisualTransformation({ challenge, lang }: { challenge: Challenge; lang:
         <div className="overflow-x-auto rounded-xl border-2 border-green-500/30 bg-green-500/5">
           <div className="px-3 py-1.5 bg-green-500/10 border-b border-green-500/20">
             <span className="text-green-400 font-bold text-xs">
-              ✅ {lang === 'ar' ? 'النتيجة المتوقعة' : 'Expected Result'}
+               {lang === 'ar' ? 'النتيجة المتوقعة' : 'Expected Result'}
             </span>
             <span className="text-gray-500 text-[10px] ml-2">({challenge.resultTable.rows.length} rows)</span>
           </div>
@@ -272,11 +274,12 @@ export default function SQLLabs() {
         <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mb-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-3xl font-black text-white flex items-center gap-2">
-                <span className="text-4xl">🧪</span>
+              <p className="eyebrow mb-2">Practice</p>
+              <h1 className="h2 flex items-center gap-3">
+                <span className="icon-tile"><Icon name="flask" size={19} /></span>
                 {lang === 'ar' ? 'معامل SQL التفاعلية' : 'SQL Labs'}
               </h1>
-              <p className="text-gray-400 text-sm mt-1">
+              <p className="muted text-sm mt-2">
                 {lang === 'ar'
                   ? 'تحديات تفاعلية لبناء مهارات SQL خطوة بخطوة'
                   : 'Interactive challenges to build SQL skills step by step'}
@@ -284,12 +287,14 @@ export default function SQLLabs() {
             </div>
             {/* Stats pills */}
             <div className="flex gap-2 flex-wrap">
-              <div className="px-3 py-1.5 rounded-xl bg-green-500/10 border border-green-500/20 text-sm font-bold text-green-400">
-                ✅ {solvedCount}/{challenges.length}
-              </div>
-              <div className="px-3 py-1.5 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-sm font-bold text-yellow-400">
-                ⚡ {earnedXP}/{totalChallengeXP} XP
-              </div>
+              <span className="badge badge-success mono">
+                <Icon name="check" size={13} />
+                {solvedCount}/{challenges.length}
+              </span>
+              <span className="badge badge-warning mono">
+                <Icon name="zap" size={13} />
+                {earnedXP}/{totalChallengeXP} XP
+              </span>
             </div>
           </div>
         </motion.div>
@@ -307,22 +312,20 @@ export default function SQLLabs() {
                 className="lg:col-span-3 glass rounded-2xl p-4 max-h-[calc(100vh-170px)] overflow-y-auto"
               >
                 {/* Filters */}
-                <div className="flex flex-wrap gap-1 mb-3">
-                  <button onClick={() => setFilterCat(null)} className={`px-2 py-1 rounded text-[11px] cursor-pointer ${!filterCat ? 'bg-cyan-500/20 text-cyan-400' : 'bg-gray-800 text-gray-500'}`}>
+                <div className="flex flex-wrap gap-1.5 mb-2.5">
+                  <button onClick={() => setFilterCat(null)} className={`chip h-7 px-2.5 text-[11.5px] ${!filterCat ? 'chip-active' : ''}`}>
                     {lang === 'ar' ? 'الكل' : 'All'}
                   </button>
                   {challengeCategories.map(cat => (
-                    <button key={cat} onClick={() => setFilterCat(filterCat === cat ? null : cat)} className={`px-2 py-1 rounded text-[11px] cursor-pointer ${filterCat === cat ? 'bg-cyan-500/20 text-cyan-400' : 'bg-gray-800 text-gray-500'}`}>
+                    <button key={cat} onClick={() => setFilterCat(filterCat === cat ? null : cat)} className={`chip h-7 px-2.5 text-[11.5px] ${filterCat === cat ? 'chip-active' : ''}`}>
                       {cat}
                     </button>
                   ))}
                 </div>
-                <div className="flex gap-1 mb-4">
+                <div className="flex gap-1.5 mb-4">
                   {['easy','medium','hard'].map(d => (
                     <button key={d} onClick={() => setFilterDiff(filterDiff === d ? null : d)}
-                      className={`px-2 py-1 rounded text-[11px] cursor-pointer ${filterDiff === d
-                        ? d === 'easy' ? 'bg-green-500/20 text-green-400' : d === 'medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'
-                        : 'bg-gray-800 text-gray-500'}`}>
+                      className={`chip h-7 px-2.5 text-[11.5px] ${filterDiff === d ? 'chip-active' : ''}`}>
                       {d}
                     </button>
                   ))}
@@ -350,12 +353,12 @@ export default function SQLLabs() {
                             c.difficulty === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                             'bg-red-500/20 text-red-400'
                           }`}>{c.difficulty}</span>
-                          <span>{s === 'solved' ? '✅' : s === 'failed' ? '❌' : '⭕'}</span>
+                          <span>{s === 'solved' ? '' : s === 'failed' ? '' : ''}</span>
                         </div>
                         <h4 className="text-white text-sm font-semibold">{c.title[lang]}</h4>
                         <div className="flex items-center gap-2 mt-1.5">
                           <span className="text-[10px] text-gray-500">{c.categoryIcon} {c.category}</span>
-                          <span className="text-[10px] text-yellow-500 font-bold">⚡{c.xp}</span>
+                          <span className="text-[10px] text-yellow-500 font-bold">{c.xp}</span>
                         </div>
                       </motion.button>
                     );
@@ -369,8 +372,8 @@ export default function SQLLabs() {
           <div className={showList ? 'lg:col-span-9' : 'lg:col-span-12'}>
             {!currentChallenge ? (
               /* ── Landing ──────────────────────────────────── */
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass rounded-2xl p-8 text-center">
-                <span className="text-6xl block mb-4">🧪</span>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="panel p-8 text-center">
+                <span className="text-6xl block mb-4"></span>
                 <h2 className="text-2xl font-black text-white mb-2">
                   {lang === 'ar' ? 'اختر تحديًا للبدء!' : 'Pick a Challenge to Begin!'}
                 </h2>
@@ -382,7 +385,7 @@ export default function SQLLabs() {
                 <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                   onClick={() => selectChallenge(challenges[0])}
                   className="px-6 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold cursor-pointer">
-                  🚀 {lang === 'ar' ? 'ابدأ التحدي الأول' : 'Start First Challenge'}
+                   {lang === 'ar' ? 'ابدأ التحدي الأول' : 'Start First Challenge'}
                 </motion.button>
               </motion.div>
             ) : (
@@ -395,7 +398,7 @@ export default function SQLLabs() {
                       className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
                       <div className="text-center">
                         <motion.span animate={{ scale: [1, 1.4, 1], rotate: [0, 15, -15, 0] }} transition={{ duration: 0.8, repeat: 2 }}
-                          className="text-8xl block">🎉</motion.span>
+                          className="text-8xl block"></motion.span>
                         <p className="text-3xl font-black text-green-400 mt-4">
                           {lang === 'ar' ? 'إجابة صحيحة!' : 'Correct Answer!'}
                         </p>
@@ -406,23 +409,25 @@ export default function SQLLabs() {
                 </AnimatePresence>
 
                 {/* Challenge header */}
-                <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="glass rounded-2xl p-5">
+                <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="panel p-5">
                   <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
                         <button onClick={() => setShowList(true)} className="text-gray-400 hover:text-white cursor-pointer text-sm">
-                          {isRTL ? '→' : '←'}
+                          {isRTL ? '' : ''}
                         </button>
-                        <span className={`text-xs px-2 py-0.5 rounded font-bold ${
-                          currentChallenge.difficulty === 'easy' ? 'bg-green-500/20 text-green-400' :
-                          currentChallenge.difficulty === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                          'bg-red-500/20 text-red-400'
+                        <span className={`badge ${
+                          currentChallenge.difficulty === 'easy' ? 'badge-success' :
+                          currentChallenge.difficulty === 'medium' ? 'badge-warning' : 'badge-danger'
                         }`}>{currentChallenge.difficulty}</span>
-                        <span className="text-gray-600 text-xs">{currentChallenge.categoryIcon} {currentChallenge.category}</span>
-                        <span className="text-yellow-500 text-xs font-bold">⚡ {currentChallenge.xp} XP</span>
+                        <span className="text-[12px] faint">{currentChallenge.category}</span>
+                        <span className="badge badge-warning mono">
+                          <Icon name="zap" size={11} />
+                          {currentChallenge.xp} XP
+                        </span>
                       </div>
-                      <h2 className="text-xl font-bold text-white mb-1">{currentChallenge.title[lang]}</h2>
-                      <p className="text-gray-400 text-sm">{currentChallenge.description[lang]}</p>
+                      <h2 className="h3 mb-1">{plain(currentChallenge.title[lang])}</h2>
+                      <p className="muted text-sm">{plain(currentChallenge.description[lang])}</p>
                     </div>
                     {attempts[currentChallenge.id] && (
                       <span className={`px-3 py-1.5 rounded-xl text-sm font-bold flex-shrink-0 ${
@@ -431,15 +436,18 @@ export default function SQLLabs() {
                           : 'bg-red-500/20 text-red-400 border border-red-500/30'
                       }`}>
                         {attempts[currentChallenge.id].correct
-                          ? (lang === 'ar' ? '✅ صحيح' : '✅ Correct')
-                          : (lang === 'ar' ? '❌ خطأ' : '❌ Incorrect')}
+                          ? (lang === 'ar' ? ' صحيح' : ' Correct')
+                          : (lang === 'ar' ? ' خطأ' : ' Incorrect')}
                       </span>
                     )}
                   </div>
                   {/* Concept callout */}
-                  <div className="mt-3 px-4 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                    <span className="text-purple-400 text-xs font-bold">💡 {lang === 'ar' ? 'المفهوم' : 'Concept'}: </span>
-                    <span className="text-gray-300 text-xs">{lang === 'ar' ? currentChallenge.conceptAr : currentChallenge.conceptEn}</span>
+                  <div className="mt-3 px-4 py-2.5 rounded-lg flex items-start gap-2" style={{ background: 'var(--violet-soft)', border: '1px solid rgba(139,92,246,.28)' }}>
+                    <span style={{ color: '#b79dff' }} className="mt-0.5"><Icon name="bulb" size={14} /></span>
+                    <span className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                      <span className="font-semibold" style={{ color: '#b79dff' }}>{lang === 'ar' ? 'المفهوم' : 'Concept'}: </span>
+                      {plain(lang === 'ar' ? currentChallenge.conceptAr : currentChallenge.conceptEn)}
+                    </span>
                   </div>
                 </motion.div>
 
@@ -447,7 +455,7 @@ export default function SQLLabs() {
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                   {/* SQL Editor */}
                   <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.05 }}
-                    className="glass rounded-2xl overflow-hidden flex flex-col">
+                    className="panel overflow-hidden flex flex-col">
                     {/* Editor chrome */}
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10">
                       <div className="flex items-center gap-2">
@@ -455,7 +463,7 @@ export default function SQLLabs() {
                         <span className="text-gray-500 text-xs font-mono ml-1">query.sql</span>
                       </div>
                       <button onClick={() => setUserQuery(currentChallenge.starterCode || '')}
-                        className="text-gray-600 hover:text-white text-xs cursor-pointer">🔄 {lang === 'ar' ? 'إعادة' : 'Reset'}</button>
+                        className="text-gray-600 hover:text-white text-xs cursor-pointer"> {lang === 'ar' ? 'إعادة' : 'Reset'}</button>
                     </div>
                     {/* Textarea */}
                     <div className="flex-1 min-h-0">
@@ -474,22 +482,24 @@ export default function SQLLabs() {
                       <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                         onClick={handleCheck}
                         disabled={running}
-                        className="px-4 py-2 rounded-xl glass text-cyan-400 font-bold text-sm cursor-pointer disabled:opacity-50">
-                        {running ? '⏳' : '▶️'} {lang === 'ar' ? 'تشغيل' : 'Run'}
+                        className="btn btn-sm">
+                        <Icon name="play" size={13} />
+                        {running ? (lang === 'ar' ? 'بيشتغل' : 'Running') : (lang === 'ar' ? 'تشغيل' : 'Run')}
                       </motion.button>
                       <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                         onClick={handleSubmit}
                         disabled={running}
-                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm cursor-pointer disabled:opacity-50">
-                        📤 {attempts[currentChallenge.id]?.correct
+                        className="btn btn-sm btn-primary">
+                         {attempts[currentChallenge.id]?.correct
                           ? (lang === 'ar' ? 'تحقق مرة أخرى' : 'Check again')
                           : (lang === 'ar' ? 'إرسال' : 'Submit')}
                       </motion.button>
                       <button
                         onClick={() => setHintLevel(h => Math.min(h + 1, currentChallenge.hints[lang].length))}
                         disabled={hintLevel >= currentChallenge.hints[lang].length}
-                        className="px-4 py-2 rounded-xl bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 font-bold text-sm cursor-pointer disabled:opacity-40">
-                        💡 {lang === 'ar' ? 'تلميح' : 'Hint'}
+                        className="btn btn-sm">
+                        <Icon name="bulb" size={13} />
+                        {lang === 'ar' ? 'تلميح' : 'Hint'}
                         {hintLevel > 0 ? ` (${hintLevel}/${currentChallenge.hints[lang].length})` : ''}
                       </button>
                       <span className="text-gray-700 text-[10px] ml-auto">Ctrl + Enter</span>
@@ -497,7 +507,7 @@ export default function SQLLabs() {
                     {hintLevel > 0 && (
                       <div className="px-4 pb-3 space-y-1 border-t border-white/5 pt-2">
                         {currentChallenge.hints[lang].slice(0, hintLevel).map((h, i) => (
-                          <p key={i} className="text-yellow-300/90 text-xs">💡 {h}</p>
+                          <p key={i} className="text-yellow-300/90 text-xs flex gap-1.5"><Icon name="bulb" size={12} />{plain(h)}</p>
                         ))}
                       </div>
                     )}
@@ -510,13 +520,13 @@ export default function SQLLabs() {
 
                   {/* Info Panel */}
                   <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }}
-                    className="glass rounded-2xl overflow-hidden flex flex-col">
+                    className="panel overflow-hidden flex flex-col">
                     {/* Tabs */}
                     <div className="flex border-b border-white/10">
                       {([
-                        { id: 'tables' as const, label: lang === 'ar' ? 'الجداول' : 'Tables', icon: '📊' },
-                        { id: 'expected' as const, label: lang === 'ar' ? 'المتوقع' : 'Expected', icon: '🎯' },
-                        { id: 'explanation' as const, label: lang === 'ar' ? 'شرح' : 'Explain', icon: '💡' },
+                        { id: 'tables' as const, label: lang === 'ar' ? 'الجداول' : 'Tables', icon: '' },
+                        { id: 'expected' as const, label: lang === 'ar' ? 'المتوقع' : 'Expected', icon: '' },
+                        { id: 'explanation' as const, label: lang === 'ar' ? 'شرح' : 'Explain', icon: '' },
                       ]).map(tab => (
                         <button key={tab.id} onClick={() => setActiveTab(tab.id)}
                           className={`flex-1 px-3 py-2.5 text-sm font-medium cursor-pointer transition-colors ${
@@ -544,11 +554,11 @@ export default function SQLLabs() {
                         {activeTab === 'explanation' && (
                           <motion.div key="explain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
                             <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                              <p className="text-blue-400 font-bold text-sm mb-1">📖 {lang === 'ar' ? 'الشرح' : 'Explanation'}</p>
+                              <p className="text-blue-400 font-bold text-sm mb-1 flex items-center gap-1.5"><Icon name="bookOpen" size={14} />{lang === 'ar' ? 'الشرح' : 'Explanation'}</p>
                               <p className="text-gray-300 text-sm leading-relaxed">{currentChallenge.explanation[lang]}</p>
                             </div>
                             <div className="p-4 rounded-xl bg-yellow-500/10 border border-yellow-500/20">
-                              <p className="text-yellow-400 font-bold text-sm mb-2">💡 {lang === 'ar' ? 'تلميحات' : 'Hints'}</p>
+                              <p className="text-yellow-400 font-bold text-sm mb-2 flex items-center gap-1.5"><Icon name="bulb" size={14} />{lang === 'ar' ? 'تلميحات' : 'Hints'}</p>
                               <ul className="space-y-1">
                                 {currentChallenge.hints[lang].map((h, i) => (
                                   <li key={i} className="text-gray-300 text-sm flex gap-2">
@@ -583,8 +593,8 @@ export default function SQLLabs() {
                       <div className="flex items-center justify-between mb-3">
                         <span className={`font-bold text-sm ${validationResult.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
                           {validationResult.isCorrect
-                            ? (lang === 'ar' ? '🎉 إجابة صحيحة!' : '🎉 Correct Answer!')
-                            : (lang === 'ar' ? '❌ ليس صحيحًا تمامًا' : '❌ Not quite right')}
+                            ? (lang === 'ar' ? ' إجابة صحيحة!' : ' Correct Answer!')
+                            : (lang === 'ar' ? ' ليس صحيحًا تمامًا' : ' Not quite right')}
                         </span>
                         <span className="text-gray-500 text-xs">{lang === 'ar' ? 'تطابق النتيجة' : 'Result match'}: {validationResult.score}%</span>
                       </div>
@@ -605,7 +615,7 @@ export default function SQLLabs() {
                       {validationResult.execution && validationResult.execution.ok && (
                         <div className="mt-4">
                           <p className="text-cyan-400 font-bold text-sm mb-2">
-                            📊 {lang === 'ar' ? 'نتيجة استعلامك' : 'Your query result'}
+                             {lang === 'ar' ? 'نتيجة استعلامك' : 'Your query result'}
                             <span className="text-gray-500 font-normal">
                               {' — '}{validationResult.execution.rows.length} {lang === 'ar' ? 'صف' : 'row(s)'}
                               {validationResult.execution.ms ? ` · ${validationResult.execution.ms} ms` : ''}
@@ -634,7 +644,7 @@ export default function SQLLabs() {
                           <button
                             onClick={() => setShowSolution(true)}
                             className="px-4 py-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-300 text-sm font-bold cursor-pointer">
-                            👁️ {lang === 'ar' ? 'أرني الحل بعد ما أحاول تاني' : 'Show me the solution'}
+                             {lang === 'ar' ? 'أرني الحل بعد ما أحاول تاني' : 'Show me the solution'}
                           </button>
                         )}
                         {!validationResult.isCorrect && (
@@ -648,7 +658,7 @@ export default function SQLLabs() {
 
                       {showSolution && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 p-4 rounded-xl bg-purple-500/10 border border-purple-500/20">
-                          <p className="text-purple-400 font-bold text-sm mb-2">👁️ {lang === 'ar' ? 'الحل الصحيح' : 'Correct Solution'}</p>
+                          <p className="text-purple-400 font-bold text-sm mb-2 flex items-center gap-1.5"><Icon name="eye" size={14} />{lang === 'ar' ? 'الحل الصحيح' : 'Correct solution'}</p>
                           <pre className="bg-black/30 rounded-lg p-3 text-sm font-mono text-green-400 overflow-x-auto whitespace-pre-wrap" dir="ltr">
                             {currentChallenge.expectedQuery}
                           </pre>
@@ -671,14 +681,14 @@ export default function SQLLabs() {
                       const next = idx < challenges.length - 1 ? challenges[idx + 1] : null;
                       if (!next) return (
                         <p className="text-gray-500 text-sm">
-                          {lang === 'ar' ? '🎉 أنهيت كل التحديات!' : '🎉 You finished all challenges!'}
+                          {lang === 'ar' ? ' أنهيت كل التحديات!' : ' You finished all challenges!'}
                         </p>
                       );
                       return (
                         <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                           onClick={() => selectChallenge(next)}
-                          className="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-600 text-white font-bold cursor-pointer">
-                          {lang === 'ar' ? 'التحدي التالي →' : 'Next Challenge →'}
+                          className="btn btn-lg">
+                          {lang === 'ar' ? 'التحدي التالي ' : 'Next Challenge '}
                         </motion.button>
                       );
                     })()}
