@@ -6,37 +6,33 @@
  */
 
 import { motion } from 'framer-motion';
+import Icon, { type IconName } from './Icon';
 
 const socialLinks = [
   {
-    name: 'LinkedIn',
+    name: 'LinkedIn', icon: 'external',
     url: 'https://www.linkedin.com/in/yehia-khalaf-5b98443a2',
-    icon: '💼',
-    color: 'hover:text-blue-400',
+        color: 'hover:text-blue-400',
   },
   {
     name: 'Tableau',
     url: 'https://share.google/1xIgSgVUR512y8cIu',
-    icon: '📊',
-    color: 'hover:text-orange-400',
+        color: 'hover:text-orange-400',
   },
   {
-    name: 'Facebook',
+    name: 'Facebook', icon: 'globe',
     url: 'https://www.facebook.com/share/1ChXyLywSz/',
-    icon: '📘',
-    color: 'hover:text-blue-500',
+        color: 'hover:text-blue-500',
   },
   {
-    name: 'WhatsApp',
+    name: 'WhatsApp', icon: 'send',
     url: 'https://wa.me/201028056862',
-    icon: '💬',
-    color: 'hover:text-green-400',
+        color: 'hover:text-green-400',
   },
   {
-    name: 'TikTok',
+    name: 'TikTok', icon: 'star',
     url: 'https://www.tiktok.com/@yehiakhalaf5',
-    icon: '🎵',
-    color: 'hover:text-pink-400',
+        color: 'hover:text-pink-400',
   },
 ];
 
@@ -46,18 +42,18 @@ interface FooterProps {
 
 export default function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="relative mt-20 border-t border-white/10 bg-gradient-to-b from-transparent to-black/30">
+    <footer className="relative mt-20" style={{ borderTop: '1px solid var(--border)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-3xl">🎓</span>
-              <span className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+              <span className="icon-tile icon-tile-sm"><Icon name="cap" size={16} /></span>
+              <span className="text-[15px] font-semibold tracking-tight">
                 Yehia Khalaf SQL Academy
               </span>
             </div>
-            <p className="text-gray-400 text-sm mb-4 max-w-md">
+            <p className="muted text-sm mb-4 max-w-md">
               An interactive learning platform to master SQL Server from zero to hero.
               Built with passion by Yehia Khalaf.
             </p>
@@ -73,7 +69,7 @@ export default function Footer({ onNavigate }: FooterProps) {
                   className={`w-10 h-10 rounded-xl glass flex items-center justify-center text-lg transition-colors ${link.color} cursor-pointer`}
                   title={link.name}
                 >
-                  {link.icon}
+                  <Icon name={(link as { icon: IconName }).icon} size={16} />
                 </motion.a>
               ))}
             </div>
