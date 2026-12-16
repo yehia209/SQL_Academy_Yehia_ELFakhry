@@ -11,6 +11,7 @@ import type { EnhancedLesson } from './enhancedLessons';
 // ORDER BY Lesson
 export const orderByLesson: EnhancedLesson = {
   id: 'order-by',
+  sourceSlides: 'ch3 slides 20-25 (order by)',
   title: {
     en: 'ORDER BY - Sorting Results',
     ar: 'ORDER BY - ترتيب النتائج',
@@ -25,28 +26,8 @@ export const orderByLesson: EnhancedLesson = {
   duration: '15 min',
 
   introduction: {
-    en: `You've learned to SELECT data and filter with WHERE. But what if your results come back in a random order? 🎲
-
-Imagine searching for products and they appear jumbled — prices mixed up, names unorganized. Not very helpful, right?
-
-**ORDER BY** is your sorting superpower! It lets you arrange results:
-- A to Z (or Z to A)
-- Lowest to highest price
-- Newest to oldest
-- Any column, any direction!
-
-Think of it like organizing your closet — everything in its place! 👔`,
-    ar: `تعلمت كيف تختار البيانات وتصفيها مع WHERE. لكن ماذا لو جاءت نتائجك بترتيب عشوائي؟ 🎲
-
-تخيل البحث عن منتجات وتظهر مبعثرة — الأسعار مختلطة، الأسماء غير منظمة. ليس مفيدًا جدًا، صح؟
-
-**ORDER BY** هي قوتك الخارقة للترتيب! تسمح لك بترتيب النتائج:
-- من أ إلى ي (أو العكس)
-- من الأقل للأعلى سعرًا
-- من الأحدث للأقدم
-- أي عمود، أي اتجاه!
-
-فكر فيه مثل تنظيم خزانتك — كل شيء في مكانه! 👔`,
+    en: `order by sorts the result of a query; asc is the default and desc reverses it (ch3 slides 20-25).`,
+    ar: `order by ترتب نتيجة الاستعلام؛ و asc هي الافتراضية و desc تعكسها (ch3 سلايدات 20-25).`,
   },
 
   whyWeNeed: {
@@ -122,42 +103,8 @@ Books thrown randomly on shelves. Finding "Harry Potter" takes forever!
   },
 
   concept: {
-    en: `**ORDER BY Fundamentals**
-
-| Keyword | Direction | Example |
-|---------|-----------|---------|
-| ASC | Ascending (A→Z, 1→9) | Default, smallest first |
-| DESC | Descending (Z→A, 9→1) | Largest/newest first |
-
-**Key Rules:**
-1. ORDER BY comes **AFTER** WHERE, GROUP BY, HAVING
-2. You can sort by **multiple columns**
-3. Each column can have its **own direction**
-4. You can sort by **column position** (number)
-5. ASC is the **default** (can be omitted)
-
-**Execution Order:**
-FROM → WHERE → GROUP BY → HAVING → SELECT → **ORDER BY**
-
-ORDER BY is processed LAST, so it sees the final result set.`,
-    ar: `**أساسيات ORDER BY**
-
-| الكلمة | الاتجاه | مثال |
-|--------|---------|------|
-| ASC | تصاعدي (أ→ي، 1→9) | افتراضي، الأصغر أولاً |
-| DESC | تنازلي (ي→أ، 9→1) | الأكبر/الأحدث أولاً |
-
-**القواعد الرئيسية:**
-1. ORDER BY يأتي **بعد** WHERE، GROUP BY، HAVING
-2. يمكنك الترتيب حسب **عدة أعمدة**
-3. كل عمود يمكن أن يكون له **اتجاهه الخاص**
-4. يمكنك الترتيب حسب **موقع العمود** (رقم)
-5. ASC هو **الافتراضي** (يمكن حذفه)
-
-**ترتيب التنفيذ:**
-FROM ← WHERE ← GROUP BY ← HAVING ← SELECT ← **ORDER BY**
-
-ORDER BY يُعالج أخيرًا، لذا يرى مجموعة النتائج النهائية.`,
+    en: `You can sort on several attributes: order by dept_name, name sorts by department and then by name inside each department (ch3 slides 20-25). Sorting is presentation only. It changes the order of the rows you get, never which rows you get, and the relational model itself has no notion of order, which is why the book never depends on row order when it defines an operation.`,
+    ar: `يمكن الترتيب على عدة أعمدة: order by dept_name, name ترتب بالقسم ثم بالاسم داخل كل قسم (ch3 سلايدات 20-25). والترتيب للعرض فقط. يغيّر ترتيب الصفوف التي تحصل عليها، ولا يغيّر أي الصفوف، والنموذج العلاقي نفسه لا يعرف الترتيب، ولهذا لا يعتمد الكتاب على ترتيب الصفوف في تعريف أي عملية.`,
   },
 
   visualData: {
@@ -453,6 +400,7 @@ ORDER BY Age;  -- WHERE comes first!`,
 // Aggregate Functions Lesson
 export const aggregateFunctionsLesson: EnhancedLesson = {
   id: 'aggregate-functions',
+  sourceSlides: 'ch3 slides 30-34; section 6',
   title: {
     en: 'Aggregate Functions - COUNT, SUM, AVG, MIN, MAX',
     ar: 'دوال التجميع - COUNT, SUM, AVG, MIN, MAX',
@@ -467,26 +415,8 @@ export const aggregateFunctionsLesson: EnhancedLesson = {
   duration: '25 min',
 
   introduction: {
-    en: `So far, you've learned to retrieve individual rows. But what if you need answers like:
-- "How many students are there?" 
-- "What's the average age?"
-- "What's the highest salary?"
-
-You could retrieve all rows and count them manually... but that's crazy! 🤪
-
-**Aggregate Functions** are your calculator built into SQL! They perform calculations across multiple rows and return a single result.
-
-Think of them as Excel formulas (SUM, AVERAGE, COUNT) but way more powerful! 💪`,
-    ar: `حتى الآن، تعلمت استرجاع صفوف فردية. لكن ماذا لو احتجت إجابات مثل:
-- "كم عدد الطلاب؟"
-- "ما متوسط العمر؟"
-- "ما أعلى راتب؟"
-
-يمكنك استرجاع كل الصفوف وعدها يدويًا... لكن هذا جنون! 🤪
-
-**دوال التجميع** هي حاسبتك المدمجة في SQL! تجري حسابات على عدة صفوف وتُرجع نتيجة واحدة.
-
-فكر فيها مثل صيغ Excel (SUM, AVERAGE, COUNT) لكن أقوى بكثير! 💪`,
+    en: `Aggregate functions take the multiset of values of a column and return one value: avg, min, max, sum and count (ch3 slides 30-34).`,
+    ar: `دوال التجميع تأخذ مجموعة قيم عمود وتعيد قيمة واحدة: avg و min و max و sum و count (ch3 سلايدات 30-34).`,
   },
 
   whyWeNeed: {
@@ -566,38 +496,8 @@ All these take MANY values and return ONE answer!`,
   },
 
   concept: {
-    en: `**The Big Five Aggregate Functions**
-
-| Function | Purpose | Example |
-|----------|---------|---------|
-| COUNT(*) | Count all rows | SELECT COUNT(*) FROM Students |
-| COUNT(column) | Count non-NULL values | SELECT COUNT(Email) FROM Students |
-| SUM(column) | Add up values | SELECT SUM(Salary) FROM Employees |
-| AVG(column) | Calculate average | SELECT AVG(Age) FROM Students |
-| MIN(column) | Find minimum | SELECT MIN(Price) FROM Products |
-| MAX(column) | Find maximum | SELECT MAX(Score) FROM Exams |
-
-**Important Rules:**
-- Aggregate functions **ignore NULL values** (except COUNT(*))
-- COUNT(*) counts **all rows** including NULLs
-- COUNT(column) counts only **non-NULL values**
-- You can use **DISTINCT** inside: COUNT(DISTINCT City)`,
-    ar: `**دوال التجميع الخمس الكبرى**
-
-| الدالة | الغرض | مثال |
-|--------|-------|------|
-| COUNT(*) | عد كل الصفوف | SELECT COUNT(*) FROM Students |
-| COUNT(column) | عد القيم غير NULL | SELECT COUNT(Email) FROM Students |
-| SUM(column) | جمع القيم | SELECT SUM(Salary) FROM Employees |
-| AVG(column) | حساب المتوسط | SELECT AVG(Age) FROM Students |
-| MIN(column) | إيجاد الأقل | SELECT MIN(Price) FROM Products |
-| MAX(column) | إيجاد الأعلى | SELECT MAX(Score) FROM Exams |
-
-**القواعد المهمة:**
-- دوال التجميع **تتجاهل قيم NULL** (ما عدا COUNT(*))
-- COUNT(*) يعد **كل الصفوف** بما فيها NULLs
-- COUNT(column) يعد فقط **القيم غير NULL**
-- يمكنك استخدام **DISTINCT** بداخلها: COUNT(DISTINCT City)`,
+    en: `count(*) counts tuples, while count(distinct ID) counts distinct values, and the slides use exactly that difference to count course offerings rather than enrolments. Aggregates ignore nulls: avg(salary) divides by the number of non-null salaries, which is why the result can differ from what you expect when a column holds nulls.`,
+    ar: `count(*) يعدّ الصفوف، أما count(distinct ID) فيعدّ القيم المختلفة، والسلايدات تستخدم هذا الفرق بالضبط لعدّ المقررات المطروحة لا التسجيلات. ودوال التجميع تتجاهل القيم الفارغة: avg(salary) يقسم على عدد الرواتب غير الفارغة، ولهذا قد تختلف النتيجة عما تتوقعه إذا كان العمود يحوي قيمًا فارغة.`,
   },
 
   visualData: {
@@ -865,6 +765,7 @@ FROM Students;`,
 // GROUP BY Lesson
 export const groupByLesson: EnhancedLesson = {
   id: 'group-by',
+    sourceSlides: 'ch3 slides 30-34; section 6',
   title: {
     en: 'GROUP BY & HAVING - Grouping Data',
     ar: 'GROUP BY & HAVING - تجميع البيانات',
@@ -879,26 +780,8 @@ export const groupByLesson: EnhancedLesson = {
   duration: '30 min',
 
   introduction: {
-    en: `You've mastered aggregate functions — COUNT, SUM, AVG. But they give you ONE answer for the ENTIRE table.
-
-What if you need:
-- "How many students in **EACH** grade?" 
-- "Total sales **PER** month?"
-- "Average salary **BY** department?"
-
-**GROUP BY** is the answer! It divides your data into groups and calculates aggregates for EACH group separately.
-
-Think of it like sorting your laundry by color, then counting each pile! 🧺`,
-    ar: `أتقنت دوال التجميع — COUNT, SUM, AVG. لكنها تعطيك إجابة واحدة للجدول كله.
-
-ماذا لو احتجت:
-- "كم طالب في **كل** درجة؟"
-- "إجمالي المبيعات **لكل** شهر؟"
-- "متوسط الراتب **حسب** القسم؟"
-
-**GROUP BY** هو الجواب! يقسم بياناتك إلى مجموعات ويحسب التجميعات لكل مجموعة على حدة.
-
-فكر فيه مثل فرز ملابسك حسب اللون، ثم عد كل كومة! 🧺`,
+    en: `group by partitions the rows into groups and applies the aggregate to each group; having then filters the groups themselves (ch3 slides 30-34).`,
+    ar: `group by تقسم الصفوف إلى مجموعات وتطبق دالة التجميع على كل مجموعة، ثم having ترشّح المجموعات نفسها (ch3 سلايدات 30-34).`,
   },
 
   whyWeNeed: {
@@ -984,38 +867,8 @@ GROUP BY Grade;
   },
 
   concept: {
-    en: `**GROUP BY Rules**
-
-| Rule | Explanation |
-|------|-------------|
-| Column Requirement | Every SELECT column must be in GROUP BY OR be an aggregate |
-| Execution Order | GROUP BY happens AFTER WHERE, BEFORE HAVING |
-| Multiple Columns | Can group by multiple columns |
-| WHERE vs HAVING | WHERE filters rows, HAVING filters groups |
-
-**Execution Order:**
-FROM → WHERE → **GROUP BY** → **HAVING** → SELECT → ORDER BY
-
-**The Golden Rule:**
-If you use GROUP BY, every column in SELECT must either:
-1. Be in the GROUP BY clause, OR
-2. Be inside an aggregate function`,
-    ar: `**قواعد GROUP BY**
-
-| القاعدة | الشرح |
-|---------|-------|
-| متطلب العمود | كل عمود في SELECT يجب أن يكون في GROUP BY أو يكون تجميعًا |
-| ترتيب التنفيذ | GROUP BY يحدث بعد WHERE، قبل HAVING |
-| أعمدة متعددة | يمكن التجميع حسب عدة أعمدة |
-| WHERE vs HAVING | WHERE يصفي الصفوف، HAVING يصفي المجموعات |
-
-**ترتيب التنفيذ:**
-FROM ← WHERE ← **GROUP BY** ← **HAVING** ← SELECT ← ORDER BY
-
-**القاعدة الذهبية:**
-إذا استخدمت GROUP BY، كل عمود في SELECT يجب أن:
-1. يكون في جملة GROUP BY، أو
-2. يكون داخل دالة تجميع`,
+    en: `The order of evaluation is the whole point: predicates in where are applied before groups are formed and predicates in having after them, so group by dept_name having avg(salary) > 42000 keeps the departments whose average exceeds the threshold, something a where clause cannot express because the average does not exist at that stage (ch3 slides). Every attribute in the select list that is not inside an aggregate must appear in the group by list.`,
+    ar: `ترتيب التقييم هو جوهر المسألة: شروط where تُطبق قبل تكوين المجموعات وشروط having بعده، فـ group by dept_name having avg(salary) > 42000 يبقي الأقسام التي متوسط رواتبها يتجاوز الحد، وهذا ما لا تستطيع where التعبير عنه لأن المتوسط غير موجود في تلك المرحلة (ch3). وكل عمود في قائمة select غير داخل دالة تجميع يجب أن يظهر في group by.`,
   },
 
   visualData: {
