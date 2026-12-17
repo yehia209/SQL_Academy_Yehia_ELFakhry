@@ -12,6 +12,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { challenges, challengeCategories, totalChallengeXP, type Challenge, type TableData } from './challenges';
 import { validateQuery, generateFeedback, type ValidationResult } from './validator';
 import Icon from '../components/Icon';
+import CopyLinkButton from '../components/CopyLinkButton';
 import { plain } from '../utils/text';
 
 // ═══════════════════════════════════════════════════════════════
@@ -158,11 +159,19 @@ function VisualTransformation({ challenge, lang }: { challenge: Challenge; lang:
 // MAIN SQL LABS COMPONENT
 // ═══════════════════════════════════════════════════════════════
 
-export default function SQLLabs() {
+interface SQLLabsProps {
+  /** Challenge named in the URL, so a shared link opens that exact one. */
+  initialChallengeId?: string;
+  onChallengeChange?: (challengeId: string) => void;
+}
+
+export default function SQLLabs({ initialChallengeId, onChallengeChange }: SQLLabsProps = {}) {
   const { lang, isRTL } = useLanguage();
 
   // State
-  const [currentChallenge, setCurrentChallenge] = useState<Challenge | null>(() => challenges[0] ?? null);
+  const [currentChallenge, setCurrentChallenge] = useState<Challenge | null>(
+    () => challenges.find((c) => c.id === initialChallengeId) ?? challenges[0] ?? null
+  );
   const [userQuery, setUserQuery] = useState(() => challenges[0]?.starterCode ?? '');
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [attempts, setAttempts] = useState<Record<string, SavedAttempt>>(loadAttempts);
@@ -194,6 +203,7 @@ export default function SQLLabs() {
   // Select a challenge
   const selectChallenge = useCallback((c: Challenge) => {
     setCurrentChallenge(c);
+    onChallengeChange?.(c.id);
     setUserQuery(c.starterCode || '');
     setValidationResult(null);
     setShowSolution(false);
@@ -425,6 +435,7 @@ export default function SQLLabs() {
                           <Icon name="zap" size={11} />
                           {currentChallenge.xp} XP
                         </span>
+                        <CopyLinkButton challengeId={currentChallenge.id} />
                       </div>
                       <h2 className="h3 mb-1">{plain(currentChallenge.title[lang])}</h2>
                       <p className="muted text-sm">{plain(currentChallenge.description[lang])}</p>
