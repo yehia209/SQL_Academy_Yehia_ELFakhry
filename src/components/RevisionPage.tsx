@@ -41,7 +41,25 @@ export default function RevisionPage({ unitSlug, completedLessons, onSelectLesso
           <span className="kpi-label block mb-2">{t('revision.kicker')}</span>
           <h1 className="h2 mb-2">{t('revision.title')}</h1>
           <p className="muted text-sm max-w-2xl">{t('revision.subtitle')}</p>
+          <p className="rule text-[12px] mt-2">{t('revision.printHint')}</p>
         </motion.div>
+
+        {/* The daily question is revision too, so it lives here */}
+        <motion.a
+          href="#/daily"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="panel panel-hover p-4 mb-8 flex items-center gap-3 no-print cursor-pointer"
+        >
+          <span className="icon-tile"><Icon name="bulb" size={16} /></span>
+          <span className="flex-1 min-w-0">
+            <span className="kpi-label block">{t('daily.kicker')}</span>
+            <span className="block text-[15px] font-semibold mt-1">{t('revision.dailyCta')}</span>
+          </span>
+          <span style={{ color: 'var(--accent)' }}>
+            <Icon name={isRTL ? 'arrowLeft' : 'arrowRight'} size={17} />
+          </span>
+        </motion.a>
 
         {/* Unit picker */}
         <div className="flex flex-wrap gap-2 mb-8">
