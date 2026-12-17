@@ -13,6 +13,7 @@ import type { EnhancedLesson, PracticeQuestion } from '../data/enhancedLessons';
 import { lessonXp } from '../lib/xp';
 import { runQuery, compareResults } from '../sqllabs/sqlEngine';
 import Icon, { type IconName } from './Icon';
+import CopyLinkButton from './CopyLinkButton';
 import { plain } from '../utils/text';
 
 interface EnhancedLessonViewProps {
@@ -282,6 +283,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
                   {lesson.duration}
                 </span>
                 <span className="badge">{lesson.level}</span>
+                <CopyLinkButton lessonId={lesson.id} />
                 {isCompleted && (
                   <span className="badge badge-success">
                     <Icon name="check" size={12} />
