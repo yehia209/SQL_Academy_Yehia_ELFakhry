@@ -19,6 +19,7 @@ import { dbDesignLevels, totalDbDesignLessons } from '../data/databaseDesign';
 import { dbDesignLevels2, totalDbDesign2Lessons } from '../data/databaseDesign2';
 import { dbDesignLevels3, totalDbDesign3Lessons } from '../data/databaseDesign3';
 import { dbDesignLevels4, totalDbDesign4Lessons } from '../data/databaseDesign4';
+import { totalChallengeXP } from '../sqllabs/challenges';
 
 export const LESSON_XP = 10;
 export const LEVEL_BONUS_XP = 50;
@@ -48,8 +49,9 @@ export const totalLessons =
 
 export const totalLevels = allLevels.length;
 
-/** Everything the curriculum can pay out, before the lab challenges. */
-export const totalAvailableXP = totalLessons * LESSON_XP + totalLevels * LEVEL_BONUS_XP;
+/** Everything the site can pay out: lessons, level bonuses, and the lab challenges. */
+export const totalAvailableXP =
+  totalLessons * LESSON_XP + totalLevels * LEVEL_BONUS_XP + totalChallengeXP;
 
 /** What one lesson is worth. Every lesson pays the same; the exam pays nothing. */
 export const lessonXp = (): number => LESSON_XP;
