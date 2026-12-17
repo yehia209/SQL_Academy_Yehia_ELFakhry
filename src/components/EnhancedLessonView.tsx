@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import type { EnhancedLesson, PracticeQuestion } from '../data/enhancedLessons';
+import { lessonXp } from '../lib/xp';
 import { runQuery, compareResults } from '../sqllabs/sqlEngine';
 import Icon, { type IconName } from './Icon';
 import { plain } from '../utils/text';
@@ -17,7 +18,7 @@ import { plain } from '../utils/text';
 interface EnhancedLessonViewProps {
   lesson: EnhancedLesson;
   isCompleted: boolean;
-  onComplete: (lessonId: string, xp: number) => void;
+  onComplete: (lessonId: string) => void;
   onBack: () => void;
 }
 
@@ -246,7 +247,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
   // Complete lesson
   const handleCompletelesson = () => {
     if (!isCompleted) {
-      onComplete(lesson.id, lesson.xp);
+      onComplete(lesson.id);
     }
   };
 
@@ -274,7 +275,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               <div className="flex flex-wrap gap-1.5">
                 <span className="badge badge-warning mono">
                   <Icon name="zap" size={12} />
-                  {lesson.xp} XP
+                  {lessonXp()} XP
                 </span>
                 <span className="badge mono">
                   <Icon name="clock" size={12} />
@@ -320,7 +321,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
         )}
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
+        <div className="flex flex-wrap gap-2 mb-6 pb-2">
           {tabs.map((tab) => (
             <motion.button
               key={tab.id}
@@ -864,7 +865,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               >
                 {isCompleted
                   ? (lang === 'ar' ? '✓ تم إكمال الدرس' : '✓ Lesson Completed')
-                  : (lang === 'ar' ? `🎉 أكمل الدرس واحصل على ${lesson.xp} XP` : `🎉 Complete Lesson & Earn ${lesson.xp} XP`)}
+                  : (lang === 'ar' ? `🎉 أكمل الدرس واحصل على ${lesson.xp} XP` : `🎉 Complete Lesson & Earn ${lessonXp()} XP`)}
               </motion.button>
             </motion.div>
           )}
@@ -872,4 +873,4 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
       </div>
     </div>
   );
-}
+              }
