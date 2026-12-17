@@ -31,6 +31,7 @@ const PAGE_SLUGS: Record<string, string> = {
   lessons: 'lessons',
   revision: 'revision',
   cards: 'cards',
+  daily: 'daily',
   playground: 'labs',
   interview: 'interview',
   achievements: 'progress',
@@ -44,6 +45,7 @@ export type HashRoute =
   | { page: 'labs'; challengeId?: string }
   | { page: 'revision'; unitSlug?: string }
   | { page: 'cards' }
+  | { page: 'daily'; dateSlug?: string }
   | { page: 'home' | 'lessons' | 'playground' | 'interview' | 'achievements' | 'about' };
 
 export function readHash(hash: string = window.location.hash): HashRoute {
@@ -58,6 +60,8 @@ export function readHash(hash: string = window.location.hash): HashRoute {
       return { page: 'lessons' };
     case 'cards':
       return { page: 'cards' };
+    case 'daily':
+      return { page: 'daily', dateSlug: id || undefined };
     case 'revision':
       return { page: 'revision', unitSlug: id || undefined };
     case 'interview':
