@@ -293,7 +293,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
             >
               <span className="badge badge-accent mb-6">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--success)' }} />
-                {t('home.badge')} <span className="font-semibold">Yehia Khalaf</span>
+                {t('home.badge')}
               </span>
 
               <h1 className="display mb-5">
@@ -535,17 +535,19 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
     ? enhancedLevels
     : [...dbFundamentalsLevels, ...dbDesignLevels, ...dbDesignLevels2, ...dbDesignLevels3];
 
-  const trackOptions: { id: 'sql' | 'db'; icon: IconName; label: string; count: number }[] = [
+  const trackOptions: { id: 'sql' | 'db'; icon: IconName; label: string; desc: string; count: number }[] = [
     {
       id: 'sql',
       icon: 'flask',
       label: lang === 'ar' ? 'مسار SQL' : 'SQL track',
+      desc: lang === 'ar' ? 'تكتب الاستعلام وتشغّله وتشوف النتيجة.' : 'Write queries, run them, get graded on the result.',
       count: totalEnhancedLessons,
     },
     {
       id: 'db',
       icon: 'database',
       label: lang === 'ar' ? 'أساسيات قواعد البيانات' : 'Database Fundamentals',
+      desc: lang === 'ar' ? 'مفاهيم قواعد البيانات من سلايدات المادة والكتاب.' : 'Database concepts from the course slides and the textbook.',
       count: totalDbLessons + dbExtraLessons,
     },
   ];
@@ -678,13 +680,11 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
                             <span className="icon-tile icon-tile-sm">
                               <Icon name={track === 'db' ? 'database' : 'table'} size={15} />
                             </span>
-                            {isCompleted ? (
+                            {isCompleted && (
                               <span className="badge badge-success">
                                 <Icon name="check" size={12} />
                                 {t('lessons.completed')}
                               </span>
-                            ) : (
-                              <span className="badge">{t('lessons.new')}</span>
                             )}
                           </div>
 
