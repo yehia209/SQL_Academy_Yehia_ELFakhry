@@ -17,7 +17,12 @@ export function stripEmoji(value: string): string {
     .trim();
 }
 
-/** Strips emoji and leaves single spaces around punctuation intact. */
+/**
+ * Strips emoji and leaves single spaces around punctuation intact.
+ * Some lesson text carries **markdown bold** that the interface never renders,
+ * so the markers are removed rather than shown to the reader as asterisks.
+ */
 export function plain(value: string | undefined | null): string {
-  return value ? stripEmoji(value) : '';
+  if (!value) return '';
+  return stripEmoji(value).replace(/\*\*(.+?)\*\*/g, '$1');
 }
