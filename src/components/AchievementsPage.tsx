@@ -8,7 +8,7 @@
 import { motion } from 'framer-motion';
 import Icon, { type IconName } from './Icon';
 import type { UserProgress } from '../store/useStore';
-import { totalEnhancedLessons, totalEnhancedXP } from '../data/enhancedLessons';
+import { totalLessons, totalAvailableXP } from '../lib/xp';
 
 interface AchievementsPageProps {
   progress: UserProgress;
@@ -18,7 +18,7 @@ const allBadges = [
   { id: 'first_steps', name: 'First Steps', icon: '🏅', description: 'Earn 100 XP', requirement: 100, type: 'xp' },
   { id: 'sql_apprentice', name: 'SQL Apprentice', icon: '⭐', description: 'Earn 500 XP', requirement: 500, type: 'xp' },
   { id: 'sql_warrior', name: 'SQL Warrior', icon: '🏆', description: 'Earn 1000 XP', requirement: 1000, type: 'xp' },
-  { id: 'sql_master', name: 'SQL Master', icon: '👑', description: 'Earn 2000 XP', requirement: 2000, type: 'xp' },
+  { id: 'sql_master', name: 'SQL Master', icon: '👑', description: 'Earn 1200 XP', requirement: 1200, type: 'xp' },
   { id: 'five_lessons', name: 'Knowledge Seeker', icon: '📚', description: 'Complete 5 Lessons', requirement: 5, type: 'lessons' },
   { id: 'ten_lessons', name: 'Scholar', icon: '🎓', description: 'Complete 10 Lessons', requirement: 10, type: 'lessons' },
   { id: 'challenger', name: 'Challenger', icon: '⚔️', description: 'Complete 3 Challenges', requirement: 3, type: 'challenges' },
@@ -28,7 +28,7 @@ const allBadges = [
 
 export default function AchievementsPage({ progress }: AchievementsPageProps) {
   const levelProgress = (progress.xp % 200) / 200 * 100;
-  const overallProgress = totalEnhancedLessons > 0 ? (progress.completedLessons.length / totalEnhancedLessons) * 100 : 0;
+  const overallProgress = totalLessons > 0 ? (progress.completedLessons.length / totalLessons) * 100 : 0;
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
@@ -99,7 +99,7 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
           </div>
           <div className="flex justify-between mt-2">
             <span className="text-gray-600 text-xs">Overall: {overallProgress.toFixed(0)}% complete</span>
-            <span className="text-gray-600 text-xs">{totalEnhancedXP - progress.xp} XP remaining</span>
+            <span className="text-gray-600 text-xs">{Math.max(0, totalAvailableXP - progress.xp)} XP remaining</span>
           </div>
         </motion.div>
 
