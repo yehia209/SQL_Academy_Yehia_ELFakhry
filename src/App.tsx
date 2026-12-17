@@ -303,7 +303,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
                 <span style={{ color: 'var(--text-muted)' }}>{t('home.title2')}</span>
               </h1>
 
-              <p className="lead max-w-xl mb-8">{t('home.subtitle')}</p>
+              <p className="lead max-w-xl mb-8">{t('home.subtitle').replace('{n}', String(totalEnhancedLessons + totalDbLessons + dbExtraLessons))}</p>
 
               <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
                 <button onClick={() => onNavigate('lessons')} className="btn btn-primary btn-lg">
