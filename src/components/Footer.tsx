@@ -7,6 +7,16 @@
 
 import { motion } from 'framer-motion';
 import Icon, { type IconName } from './Icon';
+import { totalEnhancedLessons } from '../data/enhancedLessons';
+import { totalDbLessons } from '../data/databaseFundamentals';
+import { totalDbDesignLessons } from '../data/databaseDesign';
+import { totalDbDesign2Lessons } from '../data/databaseDesign2';
+import { totalDbDesign3Lessons } from '../data/databaseDesign3';
+import { totalDbDesign4Lessons } from '../data/databaseDesign4';
+
+const totalLessonCount =
+  totalEnhancedLessons + totalDbLessons + totalDbDesignLessons +
+  totalDbDesign2Lessons + totalDbDesign3Lessons + totalDbDesign4Lessons;
 
 const socialLinks = [
   {
@@ -54,7 +64,7 @@ export default function Footer({ onNavigate }: FooterProps) {
               </span>
             </div>
             <p className="muted text-sm mb-4 max-w-md">
-              Two tracks, 30 lessons, and a real SQL engine in the browser. Write the query,
+              Two tracks, {totalLessonCount} lessons, and a real SQL engine in the browser. Write the query,
               run it against the tables, and get graded on the rows you return.
             </p>
             <div className="flex gap-3">
