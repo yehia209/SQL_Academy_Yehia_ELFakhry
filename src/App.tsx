@@ -34,10 +34,11 @@ import SQLLabs from './sqllabs/SQLLabs';
 import InterviewPage from './components/InterviewPage';
 import RevisionPage from './components/RevisionPage';
 import AchievementCardsPage from './components/AchievementCardsPage';
+import DailyPage from './components/DailyPage';
 import AchievementsPage from './components/AchievementsPage';
 import AboutPage from './components/AboutPage';
 
-type Page = 'home' | 'lessons' | 'lesson-view' | 'revision' | 'cards' | 'playground' | 'interview' | 'achievements' | 'about';
+type Page = 'home' | 'lessons' | 'lesson-view' | 'revision' | 'cards' | 'daily' | 'playground' | 'interview' | 'achievements' | 'about';
 
 const UNIT_ICONS: IconName[] = ['layers', 'table', 'code', 'database', 'terminal', 'chart'];
 
@@ -99,6 +100,7 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
     { id: 'home', label: t('nav.home'), icon: 'home' },
     { id: 'lessons', label: t('nav.lessons'), icon: 'bookOpen' },
     { id: 'revision', label: t('nav.revision'), icon: 'layers' },
+    { id: 'daily', label: t('nav.daily'), icon: 'bulb' },
     { id: 'playground', label: t('nav.playground'), icon: 'flask' },
     { id: 'interview', label: t('nav.interview'), icon: 'target' },
     { id: 'achievements', label: t('nav.progress'), icon: 'trophy' },
@@ -774,6 +776,10 @@ function AppContent() {
     const route = readHash();
     return route.page === 'lesson' ? findLessonById(route.lessonId) ?? null : null;
   });
+  const [dailyDate, setDailyDate] = useState<string | undefined>(() => {
+    const route = readHash();
+    return route.page === 'daily' ? route.dateSlug : undefined;
+  });
   const [revisionUnit, setRevisionUnit] = useState<string | undefined>(() => {
     const route = readHash();
     return route.page === 'revision' ? route.unitSlug : undefined;
@@ -814,6 +820,11 @@ function AppContent() {
       if (route.page === 'labs') {
         setLabChallengeId(route.challengeId);
         setCurrentPage('playground');
+        return;
+      }
+      if (route.page === 'daily') {
+        setDailyDate(route.dateSlug);
+        setCurrentPage('daily');
         return;
       }
       if (route.page === 'revision') {
@@ -894,6 +905,8 @@ function AppContent() {
         );
       case 'cards':
         return <AchievementCardsPage progress={progress} />;
+      case 'daily':
+        return <DailyPage dateSlug={dailyDate} onSelectLesson={handleSelectLesson} />;
       case 'interview':
         return <InterviewPage />;
       case 'achievements':
