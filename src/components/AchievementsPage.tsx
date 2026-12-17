@@ -84,13 +84,14 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
               <h3 className="text-white font-bold text-lg">Level Progress</h3>
               <p className="text-gray-500 text-sm">Level {progress.level} → Level {progress.level + 1}</p>
             </div>
-            <span className="text-2xl font-black bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+            <span className="text-xl font-black text-white mono">
               {progress.xp} / {progress.level * 200} XP
             </span>
           </div>
           <div className="w-full h-4 bg-white/10 rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 rounded-full"
+              className="h-full rounded-full"
+              style={{ background: 'var(--accent)' }}
               initial={{ width: 0 }}
               animate={{ width: `${levelProgress}%` }}
               transition={{ duration: 1.5, ease: 'easeOut' }}
