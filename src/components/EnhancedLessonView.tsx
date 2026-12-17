@@ -865,7 +865,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               >
                 {isCompleted
                   ? (lang === 'ar' ? '✓ تم إكمال الدرس' : '✓ Lesson Completed')
-                  : (lang === 'ar' ? `🎉 أكمل الدرس واحصل على ${lesson.xp} XP` : `🎉 Complete Lesson & Earn ${lessonXp()} XP`)}
+                  : (lang === 'ar' ? `🎉 أكمل الدرس واحصل على ${lessonXp()} XP` : `🎉 Complete Lesson & Earn ${lessonXp()} XP`)}
               </motion.button>
             </motion.div>
           )}
@@ -873,4 +873,4 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
       </div>
     </div>
   );
-              }
+}
