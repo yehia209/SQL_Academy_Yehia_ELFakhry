@@ -21,7 +21,7 @@ import { dbDesignLevels2, totalDbDesign2Lessons } from './data/databaseDesign2';
 import { dbDesignLevels3, totalDbDesign3Lessons } from './data/databaseDesign3';
 import { dbDesignLevels4, totalDbDesign4Lessons } from './data/databaseDesign4';
 import { LESSON_XP, LEVEL_BONUS_XP, lessonXp, levelOfLesson, totalLessons, totalAvailableXP } from './lib/xp';
-import { findLessonById, lessonHash, labsHash, pageHash, readHash } from './lib/links';
+import { findLessonById, lessonHash, labsHash, pageHash, readHash, revisionHash } from './lib/links';
 
 const dbExtraLessons = totalDbDesignLessons + totalDbDesign2Lessons + totalDbDesign3Lessons + totalDbDesign4Lessons;
 import { interviewQuestions } from './data/interviewQuestions';
@@ -32,10 +32,11 @@ import Icon, { type IconName } from './components/Icon';
 import EnhancedLessonView from './components/EnhancedLessonView';
 import SQLLabs from './sqllabs/SQLLabs';
 import InterviewPage from './components/InterviewPage';
+import RevisionPage from './components/RevisionPage';
 import AchievementsPage from './components/AchievementsPage';
 import AboutPage from './components/AboutPage';
 
-type Page = 'home' | 'lessons' | 'lesson-view' | 'playground' | 'interview' | 'achievements' | 'about';
+type Page = 'home' | 'lessons' | 'lesson-view' | 'revision' | 'playground' | 'interview' | 'achievements' | 'about';
 
 const UNIT_ICONS: IconName[] = ['layers', 'table', 'code', 'database', 'terminal', 'chart'];
 
@@ -96,6 +97,7 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
   const navItems: { id: Page; label: string; icon: IconName }[] = [
     { id: 'home', label: t('nav.home'), icon: 'home' },
     { id: 'lessons', label: t('nav.lessons'), icon: 'bookOpen' },
+    { id: 'revision', label: t('nav.revision'), icon: 'layers' },
     { id: 'playground', label: t('nav.playground'), icon: 'flask' },
     { id: 'interview', label: t('nav.interview'), icon: 'target' },
     { id: 'achievements', label: t('nav.progress'), icon: 'trophy' },
@@ -771,6 +773,10 @@ function AppContent() {
     const route = readHash();
     return route.page === 'lesson' ? findLessonById(route.lessonId) ?? null : null;
   });
+  const [revisionUnit, setRevisionUnit] = useState<string | undefined>(() => {
+    const route = readHash();
+    return route.page === 'revision' ? route.unitSlug : undefined;
+  });
   const [labChallengeId, setLabChallengeId] = useState<string | undefined>(() => {
     const route = readHash();
     return route.page === 'labs' ? route.challengeId : undefined;
@@ -807,6 +813,11 @@ function AppContent() {
       if (route.page === 'labs') {
         setLabChallengeId(route.challengeId);
         setCurrentPage('playground');
+        return;
+      }
+      if (route.page === 'revision') {
+        setRevisionUnit(route.unitSlug);
+        setCurrentPage('revision');
         return;
       }
       setSelectedLesson(null);
@@ -865,6 +876,19 @@ function AppContent() {
           <SQLLabs
             initialChallengeId={labChallengeId}
             onChallengeChange={(id) => window.history.replaceState(null, '', labsHash(id))}
+          />
+        );
+      case 'revision':
+        return (
+          <RevisionPage
+            unitSlug={revisionUnit}
+            completedLessons={progress.completedLessons}
+            onSelectLesson={handleSelectLesson}
+            onSelectUnit={(slug) => {
+              setRevisionUnit(slug);
+              window.history.replaceState(null, '', revisionHash(slug));
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         );
       case 'interview':
