@@ -21,12 +21,15 @@ export const findLessonById = (id: string): EnhancedLesson | undefined => {
 };
 
 export const lessonHash = (lessonId: string): string => `#/lesson/${lessonId}`;
+export const revisionHash = (unitSlug?: string): string =>
+  unitSlug ? `#/revision/${unitSlug}` : '#/revision';
 export const labsHash = (challengeId?: string): string =>
   challengeId ? `#/labs/${challengeId}` : '#/labs';
 
 const PAGE_SLUGS: Record<string, string> = {
   home: '',
   lessons: 'lessons',
+  revision: 'revision',
   playground: 'labs',
   interview: 'interview',
   achievements: 'progress',
@@ -38,6 +41,7 @@ export const pageHash = (page: string): string => `#/${PAGE_SLUGS[page] ?? ''}`;
 export type HashRoute =
   | { page: 'lesson'; lessonId: string }
   | { page: 'labs'; challengeId?: string }
+  | { page: 'revision'; unitSlug?: string }
   | { page: 'home' | 'lessons' | 'playground' | 'interview' | 'achievements' | 'about' };
 
 export function readHash(hash: string = window.location.hash): HashRoute {
@@ -50,6 +54,8 @@ export function readHash(hash: string = window.location.hash): HashRoute {
       return { page: 'labs', challengeId: id || undefined };
     case 'lessons':
       return { page: 'lessons' };
+    case 'revision':
+      return { page: 'revision', unitSlug: id || undefined };
     case 'interview':
       return { page: 'interview' };
     case 'progress':
