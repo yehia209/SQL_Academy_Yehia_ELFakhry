@@ -14,28 +14,8 @@ import { motion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import Icon from './Icon';
 import { plain } from '../utils/text';
-import { enhancedLevels, type EnhancedLesson } from '../data/enhancedLessons';
-import { dbFundamentalsLevels } from '../data/databaseFundamentals';
-import { dbDesignLevels } from '../data/databaseDesign';
-import { dbDesignLevels2 } from '../data/databaseDesign2';
-import { dbDesignLevels3 } from '../data/databaseDesign3';
-import { dbDesignLevels4 } from '../data/databaseDesign4';
-
-interface UnitGroup {
-  level: string;
-  title: { en: string; ar: string };
-  description: { en: string; ar: string };
-  lessons: EnhancedLesson[];
-}
-
-const units: UnitGroup[] = [
-  ...(enhancedLevels as unknown as UnitGroup[]),
-  ...(dbFundamentalsLevels as unknown as UnitGroup[]),
-  ...(dbDesignLevels as unknown as UnitGroup[]),
-  ...(dbDesignLevels2 as unknown as UnitGroup[]),
-  ...(dbDesignLevels3 as unknown as UnitGroup[]),
-  ...(dbDesignLevels4 as unknown as UnitGroup[]),
-];
+import type { EnhancedLesson } from '../data/enhancedLessons';
+import { units } from '../lib/units';
 
 interface RevisionPageProps {
   unitSlug?: string;
