@@ -637,10 +637,10 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
             </span>
             <span className="flex-1 min-w-0">
               <span className="kpi-label block">{lang === 'ar' ? 'التالي' : 'Next up'}</span>
-              <span className="block text-[15px] font-semibold mt-1 truncate">{nextLesson.title[lang]}</span>
+              <span className="block text-[15px] font-semibold mt-1 leading-snug">{nextLesson.title[lang]}</span>
               <span className="rule block mt-0.5">{nextLesson.description[lang]}</span>
             </span>
-            <span className="badge mono flex-shrink-0">
+            <span className="badge mono flex-shrink-0 hidden sm:inline-flex">
               <Icon name="zap" size={12} />
               {nextLesson.xp} XP
             </span>
