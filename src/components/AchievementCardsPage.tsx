@@ -99,9 +99,18 @@ function drawCard(card: CardData, rtl: boolean): HTMLCanvasElement | null {
   ctx.fillStyle = '#64748B';
   ctx.font = '500 24px Urbanist, system-ui, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(SITE, 80, 570);
+  ctx.fillText(SITE, 80, 556);
   ctx.textAlign = 'right';
-  ctx.fillText(SITE_URL, 1120, 570);
+  ctx.fillText(SITE_URL, 1120, 556);
+
+  // the honest line: this is browser progress, not a certificate
+  ctx.fillStyle = '#52616F';
+  ctx.font = '500 20px Urbanist, system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(
+    'Personal learning record - progress saved in this browser on this device - not an official certificate',
+    80, 596
+  );
 
   return canvas;
 }
