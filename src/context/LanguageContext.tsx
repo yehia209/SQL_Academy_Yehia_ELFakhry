@@ -27,10 +27,10 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.about': 'About',
     
     // Home Page
-    'home.badge': 'Powered by',
+    'home.badge': 'Independent SQL learning platform · Built by Yehia Khalaf',
     'home.title1': 'Learn SQL by writing it,',
     'home.title2': 'not by watching it.',
-    'home.subtitle': 'Two tracks, 28 lessons, and a real SQL engine in the browser: write a query, run it against the tables, and get graded on the rows you return.',
+    'home.subtitle': '39 lessons across two tracks and a real SQL engine in the browser: write a query, run it against the tables, and get graded on the rows you return. Free, no account.',
     'home.startLearning': 'Start Learning',
     'home.openLab': 'Open SQL Labs',
     'home.yourProgress': 'Your Progress',
@@ -65,15 +65,15 @@ const translations: Record<Language, Record<string, string>> = {
     'cta.button': 'Open the lessons',
     
     // Lessons
-    'lessons.title': 'Mission Control',
-    'lessons.subtitle': 'Choose your mission and level up your SQL skills',
+    'lessons.title': 'Learning Paths',
+    'lessons.subtitle': 'Pick a track, then a level. Every lesson is explained first, then practiced.',
     'lessons.completed': 'Completed',
     'lessons.new': 'New',
     'lessons.locked': 'Locked',
     'lessons.xp': 'XP',
     
     // Lesson View
-    'lesson.back': 'Back to Missions',
+    'lesson.back': 'Back to lessons',
     'lesson.completed': 'Completed',
     'lesson.tabs.learn': 'Learn',
     'lesson.tabs.visual': 'Visual',
@@ -176,10 +176,10 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.about': 'عن المنصة',
     
     // Home Page
-    'home.badge': 'من تطوير',
+    'home.badge': 'منصة تعلم مستقلة · من تطوير يحيى خلف',
     'home.title1': 'اتعلم SQL وانت بتكتبه،',
     'home.title2': 'مش وانت بتتفرج عليه.',
-    'home.subtitle': 'مسارين و٢٨ درس، ومحرك SQL حقيقي جوه المتصفح: اكتب الاستعلام، شغّله على الجداول، واتقيّم على النتيجة اللي رجعتها.',
+    'home.subtitle': '٣٩ درس في مسارين، ومحرك SQL حقيقي جوه المتصفح: اكتب الاستعلام، شغّله على الجداول، واتقيّم على النتيجة اللي رجعتها. مجانًا ومن غير تسجيل.',
     'home.startLearning': 'ابدأ التعلم',
     'home.openLab': 'افتح المعمل',
     'home.yourProgress': 'تقدمك',
@@ -214,8 +214,8 @@ const translations: Record<Language, Record<string, string>> = {
     'cta.button': 'افتح الدروس',
     
     // Lessons
-    'lessons.title': 'مركز التحكم',
-    'lessons.subtitle': 'اختر مهمتك وارفع مستوى مهاراتك',
+    'lessons.title': 'مسارات التعلم',
+    'lessons.subtitle': 'اختر المسار ثم المستوى. كل درس شرحه الأول وبعده تدريب.',
     'lessons.completed': 'مكتمل',
     'lessons.new': 'جديد',
     'lessons.locked': 'مغلق',
