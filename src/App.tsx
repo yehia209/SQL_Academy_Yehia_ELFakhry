@@ -100,7 +100,6 @@ function Navbar({ currentPage, onNavigate, xp, level, streak }: {
     { id: 'home', label: t('nav.home'), icon: 'home' },
     { id: 'lessons', label: t('nav.lessons'), icon: 'bookOpen' },
     { id: 'revision', label: t('nav.revision'), icon: 'layers' },
-    { id: 'daily', label: t('nav.daily'), icon: 'bulb' },
     { id: 'playground', label: t('nav.playground'), icon: 'flask' },
     { id: 'interview', label: t('nav.interview'), icon: 'target' },
     { id: 'achievements', label: t('nav.progress'), icon: 'trophy' },
@@ -957,4 +956,4 @@ export default function App() {
       <AppContent />
     </LanguageProvider>
   );
-}
+  }
