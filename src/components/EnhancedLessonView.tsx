@@ -309,6 +309,16 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
           </div>
         </motion.div>
 
+        {lesson.sourceSlides && (
+          <div className={`flex items-start gap-2 mb-6 text-[12px] muted ${isRTL ? 'flex-row-reverse text-right' : ''}`}>
+            <Icon name="book" size={14} />
+            <span>
+              <span className="font-semibold">{lang === 'ar' ? 'المصدر: ' : 'Sources: '}</span>
+              <span className="mono">{lesson.sourceSlides}</span>
+            </span>
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           {tabs.map((tab) => (
@@ -321,7 +331,7 @@ export default function EnhancedLessonView({ lesson, isCompleted, onComplete, on
               style={sectionProgress.has(tab.id) && activeTab !== tab.id ? { color: 'var(--success)' } : undefined}
             >
               <Icon name={tab.icon} size={15} />
-              <span className="hidden sm:inline">{tab.label}</span>
+              <span>{tab.label}</span>
               {sectionProgress.has(tab.id) && activeTab !== tab.id && (
                 <Icon name="check" size={13} />
               )}
