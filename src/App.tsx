@@ -14,12 +14,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { useUserProgress } from './store/useStore';
-import { enhancedLevels, totalEnhancedLessons, totalEnhancedXP, type EnhancedLesson } from './data/enhancedLessons';
+import { enhancedLevels, totalEnhancedLessons, type EnhancedLesson } from './data/enhancedLessons';
 import { dbFundamentalsLevels, totalDbLessons } from './data/databaseFundamentals';
 import { dbDesignLevels, totalDbDesignLessons } from './data/databaseDesign';
 import { dbDesignLevels2, totalDbDesign2Lessons } from './data/databaseDesign2';
 import { dbDesignLevels3, totalDbDesign3Lessons } from './data/databaseDesign3';
 import { dbDesignLevels4, totalDbDesign4Lessons } from './data/databaseDesign4';
+import { LESSON_XP, LEVEL_BONUS_XP, lessonXp, levelOfLesson, totalLessons, totalAvailableXP } from './lib/xp';
 
 const dbExtraLessons = totalDbDesignLessons + totalDbDesign2Lessons + totalDbDesign3Lessons + totalDbDesign4Lessons;
 import { interviewQuestions } from './data/interviewQuestions';
@@ -275,8 +276,8 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
   ];
 
   const stats: { label: string; value: string | number; icon: IconName }[] = [
-    { label: t('stats.totalLessons'), value: totalEnhancedLessons + totalDbLessons + dbExtraLessons, icon: 'book' },
-    { label: t('stats.totalXP'), value: `${totalEnhancedXP}+`, icon: 'zap' },
+    { label: t('stats.totalLessons'), value: totalLessons, icon: 'book' },
+    { label: t('stats.totalXP'), value: `${totalAvailableXP}+`, icon: 'zap' },
     { label: t('stats.interviewQ'), value: `${interviewQuestions.length}+`, icon: 'target' },
     { label: t('stats.skillLevels'), value: '3', icon: 'award' },
   ];
@@ -303,7 +304,7 @@ function HomePage({ onNavigate, xp, level, completedLessons }: {
                 <span style={{ color: 'var(--text-muted)' }}>{t('home.title2')}</span>
               </h1>
 
-              <p className="lead max-w-xl mb-8">{t('home.subtitle').replace('{n}', String(totalEnhancedLessons + totalDbLessons + dbExtraLessons))}</p>
+              <p className="lead max-w-xl mb-8">{t('home.subtitle').replace('{n}', String(totalLessons))}</p>
 
               <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 ${isRTL ? 'sm:flex-row-reverse' : ''}`}>
                 <button onClick={() => onNavigate('lessons')} className="btn btn-primary btn-lg">
@@ -643,7 +644,7 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
             </span>
             <span className="badge mono flex-shrink-0 hidden sm:inline-flex">
               <Icon name="zap" size={12} />
-              {nextLesson.xp} XP
+              {lessonXp()} XP
             </span>
             <span style={{ color: 'var(--accent)' }} className="flex-shrink-0">
               <Icon name={isRTL ? 'arrowLeft' : 'arrowRight'} size={17} />
@@ -732,7 +733,7 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
                           <div className={`flex items-center gap-2 mt-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
                             <span className="badge mono">
                               <Icon name="zap" size={12} />
-                              {lesson.xp} {t('lessons.xp')}
+                              {lessonXp()} {t('lessons.xp')}
                             </span>
                             <span className="badge mono">
                               <Icon name="clock" size={12} />
@@ -776,11 +777,18 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleCompleteLesson = useCallback((lessonId: string, xp: number) => {
+  const handleCompleteLesson = useCallback((lessonId: string) => {
     completeLesson(lessonId);
     completeChallenge(lessonId);
-    addXP(xp);
-  }, [completeLesson, completeChallenge, addXP]);
+    addXP(LESSON_XP);
+
+    // 50 XP more the moment the level this lesson belongs to reaches 100%
+    const level = levelOfLesson(lessonId);
+    const levelIsFull = level && level.lessons.every(
+      (l) => l.id === lessonId || progress.completedLessons.includes(l.id)
+    );
+    if (levelIsFull) addXP(LEVEL_BONUS_XP);
+  }, [completeLesson, completeChallenge, addXP, progress.completedLessons]);
 
   const renderPage = () => {
     switch (currentPage) {
@@ -865,4 +873,4 @@ export default function App() {
       <AppContent />
     </LanguageProvider>
   );
-}
+                        }
