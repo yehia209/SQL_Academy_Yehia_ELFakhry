@@ -372,3 +372,43 @@ html[lang='ar'] body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ── Print: revision sheets are meant to be printed before an exam ── */
+@media print {
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .panel,
+  .glass {
+    background: #fff !important;
+    border: 1px solid #d4d4d4 !important;
+    box-shadow: none !important;
+    border-radius: 8px !important;
+  }
+  .muted,
+  .rule,
+  .faint,
+  .kpi-label {
+    color: #333 !important;
+  }
+  h1, h2, h3 {
+    color: #000 !important;
+  }
+  .chip,
+  .btn {
+    display: none !important;
+  }
+  a[href]::after {
+    content: "";
+  }
+  .panel + .panel {
+    page-break-before: auto;
+  }
+}
