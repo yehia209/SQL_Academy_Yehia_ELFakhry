@@ -6,6 +6,7 @@
  */
 
 import { motion } from 'framer-motion';
+import Icon, { type IconName } from './Icon';
 import type { UserProgress } from '../store/useStore';
 import { totalEnhancedLessons, totalEnhancedXP } from '../data/enhancedLessons';
 
@@ -25,23 +26,6 @@ const allBadges = [
   { id: 'streak_7', name: 'Unstoppable', icon: '💪', description: '7 Day Streak', requirement: 7, type: 'streak' },
 ];
 
-const leaderboard = [
-  { name: 'Yehia Khalaf', xp: 9999, level: 50, badge: '👑' },
-  { name: 'Ahmed Hassan', xp: 2450, level: 13, badge: '🏆' },
-  { name: 'Sara Mohamed', xp: 1890, level: 10, badge: '⭐' },
-  { name: 'Omar Ali', xp: 1560, level: 8, badge: '⭐' },
-  { name: 'Fatma Ibrahim', xp: 1200, level: 7, badge: '🏅' },
-  { name: 'Mohamed Khalil', xp: 980, level: 5, badge: '🏅' },
-  { name: 'Nour Ahmed', xp: 750, level: 4, badge: '🏅' },
-  { name: 'Ali Youssef', xp: 520, level: 3, badge: '🌱' },
-];
-
-const dailyChallenges = [
-  { title: 'Write a JOIN query', description: 'Create an INNER JOIN between two tables', xp: 50, icon: '🔗' },
-  { title: 'Use a Window Function', description: 'Write a query using ROW_NUMBER()', xp: 75, icon: '🪟' },
-  { title: 'Create a Stored Procedure', description: 'Build a procedure with parameters', xp: 100, icon: '⚙️' },
-];
-
 export default function AchievementsPage({ progress }: AchievementsPageProps) {
   const levelProgress = (progress.xp % 200) / 200 * 100;
   const overallProgress = totalEnhancedLessons > 0 ? (progress.completedLessons.length / totalEnhancedLessons) * 100 : 0;
@@ -55,7 +39,7 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
           animate={{ y: 0, opacity: 1 }}
           className="text-center mb-10"
         >
-          <h1 className="text-4xl sm:text-5xl font-black text-white mb-3">🏆 Progress & Achievements</h1>
+          <h1 className="text-3xl sm:text-4xl font-black text-white mb-3">Progress &amp; Achievements</h1>
           <p className="text-gray-400">Track your SQL mastery journey</p>
         </motion.div>
 
@@ -67,10 +51,10 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
           className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10"
         >
           {[
-            { label: 'Total XP', value: progress.xp, icon: '⚡', color: 'from-yellow-500 to-orange-500' },
-            { label: 'Level', value: progress.level, icon: '🎖️', color: 'from-purple-500 to-pink-500' },
-            { label: 'Lessons Done', value: progress.completedLessons.length, icon: '📚', color: 'from-cyan-500 to-blue-500' },
-            { label: 'Day Streak', value: progress.streak, icon: '🔥', color: 'from-orange-500 to-red-500' },
+            { label: 'Total XP', value: progress.xp, icon: 'zap' as IconName },
+            { label: 'Level', value: progress.level, icon: 'award' as IconName },
+            { label: 'Lessons Done', value: progress.completedLessons.length, icon: 'bookOpen' as IconName },
+            { label: 'Day Streak', value: progress.streak, icon: 'flame' as IconName },
           ].map((stat, i) => (
             <motion.div
               key={stat.label}
@@ -79,10 +63,10 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
               transition={{ delay: 0.1 + i * 0.1 }}
               className="glass rounded-2xl p-5 text-center card-hover"
             >
-              <span className="text-3xl">{stat.icon}</span>
-              <p className={`text-3xl font-black mt-2 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}>
-                {stat.value}
-              </p>
+              <span className="icon-tile icon-tile-sm mx-auto">
+                <Icon name={stat.icon} size={16} />
+              </span>
+              <p className="text-3xl font-black mt-2 text-white mono">{stat.value}</p>
               <p className="text-gray-500 text-sm">{stat.label}</p>
             </motion.div>
           ))}
@@ -126,7 +110,7 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
             transition={{ delay: 0.3 }}
             className="glass rounded-2xl p-6"
           >
-            <h3 className="text-white font-bold text-lg mb-4">🏅 Badges</h3>
+            <h3 className="flex items-center gap-2 text-white font-bold text-lg mb-4"><Icon name="award" size={17} /> Badges</h3>
             <div className="grid grid-cols-3 gap-3">
               {allBadges.map((badge) => {
                 const isUnlocked = progress.badges.includes(badge.id);
@@ -140,40 +124,14 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
                         : 'bg-white/5 opacity-40'
                     }`}
                   >
-                    <span className={`text-3xl block mb-1 ${!isUnlocked && 'grayscale'}`}>
-                      {isUnlocked ? badge.icon : '🔒'}
+                    <span className={`icon-tile icon-tile-sm mx-auto mb-1 ${!isUnlocked ? 'opacity-40' : ''}`}>
+                      <Icon name={isUnlocked ? 'award' : 'lock'} size={15} />
                     </span>
                     <p className="text-white text-xs font-bold">{badge.name}</p>
                     <p className="text-gray-500 text-[10px]">{badge.description}</p>
                   </motion.div>
                 );
               })}
-            </div>
-          </motion.div>
-
-          {/* Daily Challenges */}
-          <motion.div
-            initial={{ x: 30, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.3 }}
-            className="glass rounded-2xl p-6"
-          >
-            <h3 className="text-white font-bold text-lg mb-4">⚔️ Daily Challenges</h3>
-            <div className="space-y-3">
-              {dailyChallenges.map((challenge, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ x: 4 }}
-                  className="p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all cursor-pointer flex items-center gap-4"
-                >
-                  <span className="text-2xl">{challenge.icon}</span>
-                  <div className="flex-1">
-                    <h4 className="text-white font-bold text-sm">{challenge.title}</h4>
-                    <p className="text-gray-500 text-xs">{challenge.description}</p>
-                  </div>
-                  <span className="text-yellow-400 text-sm font-bold">+{challenge.xp} XP</span>
-                </motion.div>
-              ))}
             </div>
           </motion.div>
 
@@ -184,7 +142,7 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
             transition={{ delay: 0.4 }}
             className="glass rounded-2xl p-6"
           >
-            <h3 className="text-white font-bold text-lg mb-4">🎖️ Achievement History</h3>
+            <h3 className="flex items-center gap-2 text-white font-bold text-lg mb-4"><Icon name="star" size={17} /> Achievement History</h3>
             {progress.achievements.length > 0 ? (
               <div className="space-y-2">
                 {progress.achievements.map((ach, i) => (
@@ -201,49 +159,12 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
               </div>
             ) : (
               <div className="text-center py-8 text-gray-600">
-                <span className="text-4xl block mb-2">🎯</span>
+                <span className="icon-tile mx-auto mb-3"><Icon name="target" size={18} /></span>
                 <p className="text-sm">Complete lessons and challenges to earn achievements!</p>
               </div>
             )}
           </motion.div>
 
-          {/* Leaderboard */}
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="glass rounded-2xl p-6"
-          >
-            <h3 className="text-white font-bold text-lg mb-4">🏅 Leaderboard</h3>
-            <div className="space-y-2">
-              {leaderboard.map((user, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ x: 20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: 0.1 + i * 0.05 }}
-                  className={`flex items-center gap-3 p-3 rounded-xl transition-colors ${
-                    i === 0 ? 'bg-yellow-500/10 border border-yellow-500/20' :
-                    i === 1 ? 'bg-gray-400/10 border border-gray-400/20' :
-                    i === 2 ? 'bg-orange-700/10 border border-orange-700/20' :
-                    'bg-white/5'
-                  }`}
-                >
-                  <span className="text-lg font-black text-gray-500 w-6">
-                    {i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}`}
-                  </span>
-                  <span className="text-lg">{user.badge}</span>
-                  <div className="flex-1">
-                    <span className={`text-sm font-bold ${i === 0 ? 'text-yellow-400' : 'text-white'}`}>
-                      {user.name}
-                    </span>
-                    <span className="text-gray-600 text-xs ml-2">Lv.{user.level}</span>
-                  </div>
-                  <span className="text-yellow-400 text-sm font-bold">{user.xp.toLocaleString()} XP</span>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
         </div>
       </div>
     </div>
