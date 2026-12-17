@@ -605,7 +605,8 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-semibold truncate">{option.label}</span>
-                  <span className="block text-xs faint mono mt-0.5">{option.count} lessons</span>
+                  <span className="block text-xs faint mono mt-0.5">{option.count} {lang === 'ar' ? 'درس' : 'lessons'}</span>
+                  <span className="block text-[11px] muted mt-1 leading-snug">{option.desc}</span>
                 </span>
                 {active && (
                   <span style={{ color: 'var(--accent)' }}>
