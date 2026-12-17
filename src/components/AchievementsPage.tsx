@@ -7,6 +7,7 @@
 
 import { motion } from 'framer-motion';
 import Icon, { type IconName } from './Icon';
+import { useLanguage } from '../context/LanguageContext';
 import type { UserProgress } from '../store/useStore';
 import { totalLessons, totalAvailableXP } from '../lib/xp';
 
@@ -27,6 +28,7 @@ const allBadges = [
 ];
 
 export default function AchievementsPage({ progress }: AchievementsPageProps) {
+  const { t } = useLanguage();
   const levelProgress = (progress.xp % 200) / 200 * 100;
   const overallProgress = totalLessons > 0 ? (progress.completedLessons.length / totalLessons) * 100 : 0;
 
@@ -102,6 +104,15 @@ export default function AchievementsPage({ progress }: AchievementsPageProps) {
             <span className="text-gray-600 text-xs">{Math.max(0, totalAvailableXP - progress.xp)} XP remaining</span>
           </div>
         </motion.div>
+
+        <div className="glass rounded-2xl p-6 mb-6 flex items-center gap-4 flex-wrap">
+          <span className="icon-tile"><Icon name="award" size={16} /></span>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-white font-bold text-lg">{t('cards.fromProgress')}</h3>
+            <p className="text-gray-500 text-sm">{t('cards.subtitle')}</p>
+          </div>
+          <a href="#/cards" className="btn btn-sm btn-primary flex-shrink-0">{t('cards.title')}</a>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Badges */}
