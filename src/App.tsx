@@ -19,8 +19,9 @@ import { dbFundamentalsLevels, totalDbLessons } from './data/databaseFundamental
 import { dbDesignLevels, totalDbDesignLessons } from './data/databaseDesign';
 import { dbDesignLevels2, totalDbDesign2Lessons } from './data/databaseDesign2';
 import { dbDesignLevels3, totalDbDesign3Lessons } from './data/databaseDesign3';
+import { dbDesignLevels4, totalDbDesign4Lessons } from './data/databaseDesign4';
 
-const dbExtraLessons = totalDbDesignLessons + totalDbDesign2Lessons + totalDbDesign3Lessons;
+const dbExtraLessons = totalDbDesignLessons + totalDbDesign2Lessons + totalDbDesign3Lessons + totalDbDesign4Lessons;
 import { interviewQuestions } from './data/interviewQuestions';
 
 // Components
@@ -533,7 +534,7 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
   const [track, setTrack] = useState<'sql' | 'db'>('sql');
   const levels = track === 'sql'
     ? enhancedLevels
-    : [...dbFundamentalsLevels, ...dbDesignLevels, ...dbDesignLevels2, ...dbDesignLevels3];
+    : [...dbFundamentalsLevels, ...dbDesignLevels, ...dbDesignLevels2, ...dbDesignLevels3, ...dbDesignLevels4];
 
   // the single card the page is really about: where to go next in this track
   const nextLesson = levels
