@@ -535,6 +535,11 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
     ? enhancedLevels
     : [...dbFundamentalsLevels, ...dbDesignLevels, ...dbDesignLevels2, ...dbDesignLevels3];
 
+  // the single card the page is really about: where to go next in this track
+  const nextLesson = levels
+    .flatMap((group) => group.lessons)
+    .find((lesson) => !completedLessons.includes(lesson.id));
+
   const trackOptions: { id: 'sql' | 'db'; icon: IconName; label: string; desc: string; count: number }[] = [
     {
       id: 'sql',
@@ -617,6 +622,33 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
             );
           })}
         </div>
+
+        {nextLesson && (
+          <motion.button
+            initial={{ y: 8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            onClick={() => onSelectLesson(nextLesson)}
+            className={`panel panel-hover panel-hero w-full p-4 mb-10 flex items-center gap-4 cursor-pointer ${
+              isRTL ? 'flex-row-reverse text-right' : 'text-left'
+            }`}
+          >
+            <span className="icon-tile" style={{ color: 'var(--accent)', background: 'rgba(34,211,238,0.14)', borderColor: 'var(--accent-line)' }}>
+              <Icon name="play" size={15} />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="kpi-label block">{lang === 'ar' ? 'التالي' : 'Next up'}</span>
+              <span className="block text-[15px] font-semibold mt-1 truncate">{nextLesson.title[lang]}</span>
+              <span className="rule block mt-0.5">{nextLesson.description[lang]}</span>
+            </span>
+            <span className="badge mono flex-shrink-0">
+              <Icon name="zap" size={12} />
+              {nextLesson.xp} XP
+            </span>
+            <span style={{ color: 'var(--accent)' }} className="flex-shrink-0">
+              <Icon name={isRTL ? 'arrowLeft' : 'arrowRight'} size={17} />
+            </span>
+          </motion.button>
+        )}
 
         <div className="space-y-10">
           {levels.map((levelGroup, groupIdx) => {
