@@ -6,7 +6,7 @@
    ═══════════════════════════════════════════ */
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Urbanist', 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --color-neon-blue: #22d3ee;
   --color-neon-purple: #8b5cf6;
@@ -44,9 +44,26 @@
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.12);
   --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+
+  /* type scale */
+  --font: 'Urbanist', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-2xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-md: 13.5px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 22px;
+  --fs-3xl: 26px;
+  --fs-4xl: 33px;
+
+  /* surfaces */
+  --ring: rgba(255, 255, 255, 0.075);
+  --shadow-soft: 0 1px 1px rgba(0, 0, 0, 0.28), 0 16px 32px -22px rgba(0, 0, 0, 0.75);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html { scroll-behavior: smooth; }
@@ -55,8 +72,18 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1.45;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang='ar'] body {
+  font-family: 'IBM Plex Sans Arabic', var(--font);
+  line-height: 1.62;
 }
 
 ::selection { background: rgba(34, 211, 238, 0.25); color: #fff; }
@@ -70,8 +97,15 @@ body {
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--ring);
   border-radius: var(--r-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+/* one raised card per screen: the thing the page is really about */
+.panel-hero {
+  background: var(--surface-2);
+  border-color: var(--accent-line);
 }
 
 .panel-2 {
@@ -81,12 +115,12 @@ body {
 }
 
 .panel-hover {
-  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+  transition: border-color .26s var(--ease), background-color .26s var(--ease), transform .26s var(--ease), box-shadow .26s var(--ease);
 }
 .panel-hover:hover {
   border-color: var(--border-strong);
   background: var(--surface-2);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .divider { height: 1px; background: var(--border); }
@@ -110,10 +144,10 @@ body {
 /* ── Typography ───────────────────────────── */
 
 .display {
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  font-size: clamp(2.1rem, 4.6vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -126,30 +160,55 @@ body {
 }
 
 .h2 {
-  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  font-weight: 650;
-  color: var(--text);
-}
-
-.h3 {
-  font-size: 1.0625rem;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.022em;
   font-weight: 600;
   color: var(--text);
 }
 
+.h3 {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* the line under a page title: what this screen answers */
+.rule {
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 62ch;
+}
+
+/* numbers, Talmo style: sans, tabular, tight */
+.kpi {
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.kpi-label {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
 .eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 600;
   color: var(--text-faint);
 }
 
-.lead { font-size: 1.0625rem; line-height: 1.65; color: var(--text-muted); }
+.lead { font-size: 0.9375rem; line-height: 1.6; color: var(--text-muted); }
 .muted { color: var(--text-muted); }
 .faint { color: var(--text-faint); }
 .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
