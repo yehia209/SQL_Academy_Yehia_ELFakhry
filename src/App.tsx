@@ -394,10 +394,10 @@ ORDER BY Courses DESC;`}
               }}
             >
               <div className="flex items-center gap-2 faint">
-                <Icon name={stat.icon} size={15} />
-                <span className="text-[12px]">{stat.label}</span>
+                <Icon name={stat.icon} size={14} />
+                <span className="kpi-label">{stat.label}</span>
               </div>
-              <p className="mono text-[26px] font-semibold mt-2 tracking-tight leading-none">{stat.value}</p>
+              <p className="kpi mt-2.5">{stat.value}</p>
             </motion.div>
           ))}
         </div>
