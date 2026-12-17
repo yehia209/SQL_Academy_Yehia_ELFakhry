@@ -10,7 +10,7 @@
  * twice. Nothing here awards XP: XP comes from completing lessons.
  */
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import Icon from './Icon';
@@ -76,6 +76,11 @@ export default function DailyPage({ dateSlug, onSelectLesson }: DailyPageProps) 
   const { lang, t, isRTL } = useLanguage();
   const { slug, dayNumber } = useMemo(() => parseSlug(dateSlug), [dateSlug]);
   const [picked, setPicked] = useState<number | null>(null);
+
+  // a different day is a different question, so the previous answer must not carry over
+  useEffect(() => {
+    setPicked(null);
+  }, [slug]);
 
   const item = pool.length > 0 ? pool[((dayNumber % pool.length) + pool.length) % pool.length] : null;
   const isToday = slug === todaySlug();
