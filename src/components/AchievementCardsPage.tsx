@@ -176,6 +176,7 @@ export default function AchievementCardsPage({ progress }: { progress: UserProgr
           <span className="kpi-label block mb-2">{t('cards.kicker')}</span>
           <h1 className="h2 mb-2">{t('cards.title')}</h1>
           <p className="muted text-sm max-w-2xl">{t('cards.subtitle')}</p>
+          <p className="muted text-xs max-w-2xl mt-2">{t('cards.disclosure')}</p>
         </motion.div>
 
         {cards.length === 0 ? (
