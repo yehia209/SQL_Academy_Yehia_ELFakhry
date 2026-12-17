@@ -162,8 +162,8 @@ export default function SQLLabs() {
   const { lang, isRTL } = useLanguage();
 
   // State
-  const [currentChallenge, setCurrentChallenge] = useState<Challenge | null>(null);
-  const [userQuery, setUserQuery] = useState('');
+  const [currentChallenge, setCurrentChallenge] = useState<Challenge | null>(() => challenges[0] ?? null);
+  const [userQuery, setUserQuery] = useState(() => challenges[0]?.starterCode ?? '');
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null);
   const [attempts, setAttempts] = useState<Record<string, SavedAttempt>>(loadAttempts);
   const [showSolution, setShowSolution] = useState(false);
@@ -373,7 +373,7 @@ export default function SQLLabs() {
             {!currentChallenge ? (
               /* ── Landing ──────────────────────────────────── */
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="panel p-8 text-center">
-                <span className="text-6xl block mb-4"></span>
+                <span className="icon-tile icon-tile-lg mx-auto mb-4"><Icon name="flask" size={20} /></span>
                 <h2 className="text-2xl font-black text-white mb-2">
                   {lang === 'ar' ? 'اختر تحديًا للبدء!' : 'Pick a Challenge to Begin!'}
                 </h2>
