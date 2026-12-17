@@ -4,7 +4,9 @@
  * real icons, so emoji are stripped before text reaches the screen.
  */
 
-const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu;
+// Arrows and math symbols (U+2190-U+21FF) are database notation here, not
+// decoration: "X -> Y" and "1NF => 2NF" mean something. They are kept.
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
 
 export function stripEmoji(value: string): string {
   if (!value) return value;
