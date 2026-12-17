@@ -21,6 +21,7 @@ import { dbDesignLevels2, totalDbDesign2Lessons } from './data/databaseDesign2';
 import { dbDesignLevels3, totalDbDesign3Lessons } from './data/databaseDesign3';
 import { dbDesignLevels4, totalDbDesign4Lessons } from './data/databaseDesign4';
 import { LESSON_XP, LEVEL_BONUS_XP, lessonXp, levelOfLesson, totalLessons, totalAvailableXP } from './lib/xp';
+import { findLessonById, lessonHash, labsHash, pageHash, readHash } from './lib/links';
 
 const dbExtraLessons = totalDbDesignLessons + totalDbDesign2Lessons + totalDbDesign3Lessons + totalDbDesign4Lessons;
 import { interviewQuestions } from './data/interviewQuestions';
@@ -760,21 +761,59 @@ function LessonsPage({ completedLessons, onSelectLesson }: {
 
 function AppContent() {
   const [isLoading, setIsLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState<Page>('home');
-  const [selectedLesson, setSelectedLesson] = useState<EnhancedLesson | null>(null);
+  const [currentPage, setCurrentPage] = useState<Page>(() => {
+    const route = readHash();
+    if (route.page === 'lesson') return 'lesson-view';
+    if (route.page === 'labs') return 'playground';
+    return route.page as Page;
+  });
+  const [selectedLesson, setSelectedLesson] = useState<EnhancedLesson | null>(() => {
+    const route = readHash();
+    return route.page === 'lesson' ? findLessonById(route.lessonId) ?? null : null;
+  });
+  const [labChallengeId, setLabChallengeId] = useState<string | undefined>(() => {
+    const route = readHash();
+    return route.page === 'labs' ? route.challengeId : undefined;
+  });
 
   const { progress, addXP, completeLesson, completeChallenge } = useUserProgress();
 
   const navigate = useCallback((page: Page) => {
     setCurrentPage(page);
     setSelectedLesson(null);
+    window.history.replaceState(null, '', pageHash(page));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleSelectLesson = useCallback((lesson: EnhancedLesson) => {
     setSelectedLesson(lesson);
     setCurrentPage('lesson-view');
+    window.history.replaceState(null, '', lessonHash(lesson.id));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  // a link opened (or edited) in the address bar lands on its lesson or challenge
+  useEffect(() => {
+    const onHashChange = () => {
+      const route = readHash();
+      if (route.page === 'lesson') {
+        const lesson = findLessonById(route.lessonId);
+        if (lesson) {
+          setSelectedLesson(lesson);
+          setCurrentPage('lesson-view');
+          return;
+        }
+      }
+      if (route.page === 'labs') {
+        setLabChallengeId(route.challengeId);
+        setCurrentPage('playground');
+        return;
+      }
+      setSelectedLesson(null);
+      setCurrentPage(route.page as Page);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   const handleCompleteLesson = useCallback((lessonId: string) => {
@@ -822,7 +861,12 @@ function AppContent() {
           />
         );
       case 'playground':
-        return <SQLLabs />;
+        return (
+          <SQLLabs
+            initialChallengeId={labChallengeId}
+            onChallengeChange={(id) => window.history.replaceState(null, '', labsHash(id))}
+          />
+        );
       case 'interview':
         return <InterviewPage />;
       case 'achievements':
@@ -873,4 +917,4 @@ export default function App() {
       <AppContent />
     </LanguageProvider>
   );
-                        }
+}
