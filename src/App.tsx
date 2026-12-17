@@ -33,10 +33,11 @@ import EnhancedLessonView from './components/EnhancedLessonView';
 import SQLLabs from './sqllabs/SQLLabs';
 import InterviewPage from './components/InterviewPage';
 import RevisionPage from './components/RevisionPage';
+import AchievementCardsPage from './components/AchievementCardsPage';
 import AchievementsPage from './components/AchievementsPage';
 import AboutPage from './components/AboutPage';
 
-type Page = 'home' | 'lessons' | 'lesson-view' | 'revision' | 'playground' | 'interview' | 'achievements' | 'about';
+type Page = 'home' | 'lessons' | 'lesson-view' | 'revision' | 'cards' | 'playground' | 'interview' | 'achievements' | 'about';
 
 const UNIT_ICONS: IconName[] = ['layers', 'table', 'code', 'database', 'terminal', 'chart'];
 
@@ -891,6 +892,8 @@ function AppContent() {
             }}
           />
         );
+      case 'cards':
+        return <AchievementCardsPage progress={progress} />;
       case 'interview':
         return <InterviewPage />;
       case 'achievements':
